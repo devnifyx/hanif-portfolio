@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleCheck, FolderGit2, Play, Trophy } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CircleCheck, FolderGit2, Layers, Play, Tag, Trophy, Wrench } from 'lucide-react';
 import { profile, projectFilters, projects } from './data';
 import { GithubIcon, SectionHead, useReveal } from './ui';
 
@@ -10,12 +10,25 @@ export function Projects() {
   const visible = projects.filter(p => filter === 'all' || p.categories.includes(filter));
   const project = visible.find(p => p.title === selected) ?? visible[0];
   const index = projects.indexOf(project);
+  const pos = visible.indexOf(project);
+  const step = (d: number) => setSelected(visible[(pos + d + visible.length) % visible.length].title);
+  const categoryLabel = project.categories
+    .map(c => projectFilters.find(f => f.key === c)?.label ?? c)
+    .join(' · ');
 
   return (
     <section ref={ref} className="sec" id="work" aria-labelledby="work-title">
       <SectionHead id="work-title" num="05" title="PROJECTS" sub="INTELLIGENCE · SECURITY SYSTEMS · BUILDS" icon={FolderGit2} />
 
       <div className="proj-shell reveal">
+        <div className="proj-top">
+          <div className="proj-archive">
+            <span className="sq-icon"><FolderGit2 size={15} /></span>
+            <div>
+              <small>PROJECT ARCHIVE</small>
+              <strong>{projects.length} builds · {visible.length} shown</strong>
+            </div>
+          </div>
         <div className="proj-filters" role="group" aria-label="Filter projects">
           {projectFilters.map(f => (
             <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => {
@@ -25,8 +38,10 @@ export function Projects() {
             }}>{f.label}</button>
           ))}
         </div>
+        </div>
 
         <div className="proj-grid">
+          <div className="proj-left">
           <div className="proj-deck" role="group" aria-label="Choose a project">
             <div className="deck-main swap-in" key={project.title}>
               <img src={project.image} alt="" loading="lazy" />
@@ -43,6 +58,26 @@ export function Projects() {
                 );
               })}
             </div>
+          </div>
+
+          <div className="deck-meta">
+            <div className="deck-nav">
+              <button type="button" className="round-btn" aria-label="Previous project" onClick={() => step(-1)} disabled={visible.length < 2}><ChevronLeft size={16} /></button>
+              <div className="deck-count">
+                <small>PROJECT</small>
+                <strong><span className="accent-text">{String(pos + 1).padStart(2, '0')}</span> / {String(visible.length).padStart(2, '0')}</strong>
+              </div>
+              <div className="deck-progress" aria-hidden="true">
+                {visible.map((p, i) => <span key={p.title} className={i === pos ? 'on' : i < pos ? 'past' : ''} />)}
+              </div>
+              <button type="button" className="round-btn" aria-label="Next project" onClick={() => step(1)} disabled={visible.length < 2}><ChevronRight size={16} /></button>
+            </div>
+            <div className="deck-stats swap-in" key={project.title + '-meta'}>
+              <div><Tag size={13} /><small>CATEGORY</small><strong>{categoryLabel}</strong></div>
+              <div><Wrench size={13} /><small>STACK</small><strong>{project.tools.length} technologies</strong></div>
+              <div><Layers size={13} /><small>CAPABILITIES</small><strong>{project.capabilities.length} core features</strong></div>
+            </div>
+          </div>
           </div>
 
           <div className="proj-body swap-in" key={project.title + '-body'}>

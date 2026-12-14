@@ -68,13 +68,20 @@ export function Hero() {
           onPointerLeave={e => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry'); }}
         >
           <span className="corner tl" /><span className="corner tr" /><span className="corner bl" /><span className="corner br" />
-          <div className="portrait" data-avatar={avatar}>
+          <div
+            className="portrait"
+            data-avatar={avatar}
+            onPointerEnter={e => { if (e.pointerType === 'mouse') setAvatar(true); }}
+            onPointerLeave={e => { if (e.pointerType === 'mouse') setAvatar(false); }}
+            onPointerUp={e => { if (e.pointerType !== 'mouse') setAvatar(a => !a); }}
+          >
             <img className="p-photo" src="/assets/hanif-opensoc.webp" alt="Muhammad Hanif" width="960" height="1200" fetchPriority="high" />
             <img className="p-avatar" src="/assets/hanif-analyst.webp" alt="" width="800" height="1000" decoding="async" />
+            <span className="p-wipe" aria-hidden="true" />
             <span className="p-scan" aria-hidden="true" />
-            <button className="p-switch" type="button" aria-pressed={avatar} onClick={() => setAvatar(!avatar)}>
-              <ScanFace size={14} /> {avatar ? 'PHOTO' : 'ANALYST'}
-            </button>
+            <span className="p-switch" aria-hidden="true">
+              <ScanFace size={14} /> {avatar ? 'ANALYST MODE' : 'HOVER TO SCAN'}
+            </span>
             <figcaption>
               <span>{profile.short} · 2026</span>
               <span className="accent">// ANALYST</span>
