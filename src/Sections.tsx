@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Award, CodeXml, ContactRound, Download, GraduationCap, Layers, Mail, MapPin, Radar, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Award, CodeXml, ContactRound, Download, GraduationCap, Mail, MapPin, Pause, Play, Radar, ScanFace, ShieldCheck } from 'lucide-react';
 
 export const profiles = {
   github: 'https://github.com/devnifyx',
@@ -8,8 +8,48 @@ export const profiles = {
   resume: 'https://www.mhanif.my/Resume.pdf',
 };
 
+const specialties = ['Threat intelligence', 'OSINT', 'Defensive security', 'Software development'];
+
+function HeroSpecialty() {
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearInterval(timer);
+      if (!reducedMotion.matches) {
+        timer = window.setInterval(() => setCurrent(index => (index + 1) % specialties.length), 2800);
+      }
+    };
+
+    schedule();
+    reducedMotion.addEventListener('change', schedule);
+    return () => {
+      window.clearInterval(timer);
+      reducedMotion.removeEventListener('change', schedule);
+    };
+  }, [paused]);
+
+  return (
+    <div className="hero-specialty">
+      <span className="sr-only">Focus areas: {specialties.join(', ')}.</span>
+      <div className="specialty-display" aria-hidden="true" data-width-reference={specialties.at(-1)}>
+        <span className="specialty-static">Threat intelligence / OSINT</span>
+        <span className="specialty-animated" key={current}>{specialties[current]}</span>
+      </div>
+      <button className="icon-button specialty-toggle" type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Resume specialty animation' : 'Pause specialty animation'} title={paused ? 'Resume animation' : 'Pause animation'}>
+        {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
+
 export function Hero() {
-  const [mono, setMono] = useState(false);
+  const [avatar, setAvatar] = useState(false);
   return (
     <section className="hero" id="home" aria-labelledby="hero-heading">
       <div className="shell">
@@ -17,7 +57,7 @@ export function Hero() {
           <div className="hero-copy">
             <p className="eyebrow hero-byline">Muhammad Hanif</p>
             <h1 id="hero-heading">Cybersecurity <span>graduate.</span></h1>
-            <p className="hero-specialty">Threat intelligence <b aria-hidden="true">/</b> OSINT</p>
+            <HeroSpecialty />
             <p className="hero-intro">I build tools to investigate threats, connect clues across public sources, and help security teams understand what they’re seeing.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#work">Explore projects</a>
@@ -25,9 +65,13 @@ export function Hero() {
             </div>
           </div>
           <figure className="hero-figure">
-            <div className={'hero-frame' + (mono ? ' mono' : '')}>
-              <img src="/assets/hanif-opensoc.webp" alt="Muhammad Hanif at the OpenSOC SEA-NREN Initiative" width="960" height="1200" fetchPriority="high" />
-              <button className="icon-button portrait-mode" type="button" onClick={() => setMono(!mono)} aria-pressed={mono} aria-label="Monochrome portrait" title="Toggle monochrome portrait"><Layers size={18} aria-hidden="true" /></button>
+            <div className="hero-frame" data-avatar={avatar}>
+              <img className="portrait-photo" src="/assets/hanif-opensoc.webp" alt="Muhammad Hanif at the OpenSOC SEA-NREN Initiative" width="960" height="1200" fetchPriority="high" />
+              <img className="portrait-avatar" src="/assets/hanif-analyst.webp" alt="" width="800" height="1000" decoding="async" fetchPriority="low" />
+              <span className="portrait-scan" aria-hidden="true" />
+              <button className="portrait-mode" type="button" onClick={() => setAvatar(!avatar)} aria-pressed={avatar} aria-label="Analyst avatar" title="Switch between photo and analyst avatar">
+                <span><ScanFace size={18} aria-hidden="true" /> Switch view</span>
+              </button>
             </div>
             <figcaption><span>OpenSOC SEA-NREN</span><span><MapPin size={14} aria-hidden="true" /> Malaysia</span></figcaption>
           </figure>
