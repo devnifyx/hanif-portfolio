@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, Download, ScanFace } from 'lucide-react';
+import { ArrowRight, Box, ChevronDown, Download, ScanFace } from 'lucide-react';
 import { heroRoles, profile } from './data';
 import { Scramble } from './ui';
 
@@ -53,6 +53,7 @@ export function Hero() {
           </p>
           <div className="hero-actions">
             <a className="btn-glow" href="#work">EXPLORE MY WORK <ArrowRight size={15} /></a>
+            <a className="btn-outline office-link" href="/cyber-office/index.html"><Box size={16} /> CYBER OFFICE 3D</a>
             <a className="btn-line" href={profile.resume} target="_blank" rel="noreferrer">DOWNLOAD CV <Download size={15} /></a>
           </div>
         </div>
