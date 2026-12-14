@@ -1,90 +1,57 @@
-import { useEffect, useRef, useState } from 'react';
-import { Menu, Palette, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { profile } from './data';
 
-const sections = {
-  home: 'Home',
-  about: 'About',
-  education: 'Education',
-  skills: 'Skills',
-  experience: 'Experience',
-  work: 'Projects',
-  achievements: 'Achievements',
-  research: 'Research',
-  contact: 'Contact',
-};
+const sections = [
+  ['home', 'Home'], ['about', 'About'], ['education', 'Education'], ['skills', 'Skills'],
+  ['experience', 'Experience'], ['work', 'Projects'], ['achievements', 'Achievements'],
+  ['research', 'Research'], ['contact', 'Contact'],
+] as const;
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('home');
-  const [violet, setViolet] = useState(() => {
-    try {
-      return localStorage.getItem('portfolio-accent') === 'violet';
-    } catch {
-      return false;
-    }
-  });
-  const header = useRef<HTMLElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const screen = window.matchMedia('(max-width: 980px)');
-    const close = () => setOpen(false);
     const update = () => {
-      const edge = (header.current?.offsetHeight ?? 64) + 48;
-      const active = Object.keys(sections).findLast(id => {
-        return (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= edge;
-      });
-      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3;
-      setCurrent(atBottom ? 'contact' : active ?? 'home');
+      const edge = 140;
+      let active = 'home';
+      for (const [id] of sections) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= edge) active = id;
+      }
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (scrollY >= max - 4) active = 'contact';
+      setCurrent(active);
+      setProgress(max > 0 ? scrollY / max : 0);
+      setScrolled(scrollY > 10);
     };
-
     update();
-    screen.addEventListener('change', close);
-    window.addEventListener('resize', update);
-    window.addEventListener('scroll', update, { passive: true });
-    return () => {
-      screen.removeEventListener('change', close);
-      window.removeEventListener('resize', update);
-      window.removeEventListener('scroll', update);
-    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    return () => { removeEventListener('scroll', update); removeEventListener('resize', update); };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.dataset.accent = violet ? 'violet' : 'lime';
-    try {
-      localStorage.setItem('portfolio-accent', violet ? 'violet' : 'lime');
-    } catch {
-      // The current theme still works when storage is disabled.
-    }
-  }, [violet]);
-
   return (
-    <header ref={header} className="site-header" onKeyDown={event => {
-      if (open && event.key === 'Escape') {
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    }}>
+    <header className={'site-header' + (scrolled ? ' is-scrolled' : '')} onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
+      <span className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <div className="header-inner">
         <a href="#home" className="brand" onClick={() => setOpen(false)}>
-          <span className="monogram" aria-hidden="true">MH</span>
-          <span>Muhammad Hanif</span>
+          <span className="monogram">{profile.short}</span>
+          <span className="brand-name">{profile.name.toUpperCase()}</span>
         </a>
-        <nav id="site-menu" className={open ? 'site-menu open' : 'site-menu'} aria-label="Main navigation">
-          {Object.entries(sections).map(([id, label]) => (
+        <nav id="site-menu" className={'site-menu' + (open ? ' open' : '')} aria-label="Main navigation">
+          {sections.map(([id, label]) => (
             <a key={id} href={'#' + id} aria-current={current === id ? 'location' : undefined} onClick={() => setOpen(false)}>
               {label}
             </a>
           ))}
         </nav>
-        <div className="header-actions">
-          <button type="button" className="icon-button theme-toggle" aria-label="Violet accent" title="Toggle violet accent" aria-pressed={violet} onClick={() => setViolet(!violet)}>
-            <Palette size={18} aria-hidden="true" />
-          </button>
-          <button className="icon-button menu-toggle" ref={toggle} type="button" aria-expanded={open} aria-controls="site-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
-            {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-          </button>
-        </div>
+        <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="site-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
     </header>
   );

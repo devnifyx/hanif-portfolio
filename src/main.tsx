@@ -1,18 +1,24 @@
 import { createRoot } from 'react-dom/client';
 import { Header } from './Header';
-import { Hero, Education, Experience, Achievements, Research, Contact, Footer } from './Sections';
+import { Hero } from './Hero';
 import { About } from './About';
-import { Projects } from './Projects';
+import { Education } from './Education';
 import { Skills } from './Skills';
-import '@fontsource/barlow-condensed/latin-700.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
+import { Experience } from './Experience';
+import { Projects } from './Projects';
+import { Achievements } from './Achievements';
+import { Journey, Research } from './Research';
+import { Contact, Footer } from './Contact';
+import { Robot, SocialRail } from './Robot';
 import './styles.css';
 
 function Portfolio() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
+      <div className="page-grid" aria-hidden="true" />
       <Header />
+      <SocialRail />
       <main id="main" tabIndex={-1}>
         <Hero />
         <About />
@@ -22,9 +28,11 @@ function Portfolio() {
         <Projects />
         <Achievements />
         <Research />
+        <Journey />
         <Contact />
       </main>
       <Footer />
+      <Robot />
     </>
   );
 }

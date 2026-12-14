@@ -1,64 +1,66 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
-import { projects } from './projectData';
-
-const filters = { all: 'All projects', intelligence: 'Threat intelligence', osint: 'OSINT', defense: 'Defensive security', education: 'Education' };
-const artFiles: Record<string, string> = { radar: 'project-radar.webp', evidence: 'project-search.webp', telemetry: 'project-spider.webp' };
-
-function ProjectArt({ art }: { art: string }) {
-  const file = artFiles[art];
-  return file ? <img src={'/assets/' + file} alt="" loading="lazy" /> : <Flag aria-hidden="true" strokeWidth={1} />;
-}
+import { CircleCheck, FolderGit2, Trophy } from 'lucide-react';
+import { profile, projectFilters, projects } from './data';
+import { GithubIcon, SectionHead, useReveal } from './ui';
 
 export function Projects() {
-  const [category, setCategory] = useState('all');
+  const ref = useReveal<HTMLElement>();
+  const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState(projects[0].title);
-  const visible = projects.filter(project => category === 'all' || project.categories.includes(category));
-  const current = Math.max(0, visible.findIndex(item => item.title === selected));
-  const project = visible[current];
-
-  const step = (direction: number) => {
-    setSelected(visible[(current + direction + visible.length) % visible.length].title);
-  };
+  const visible = projects.filter(p => filter === 'all' || p.categories.includes(filter));
+  const project = visible.find(p => p.title === selected) ?? visible[0];
+  const index = projects.indexOf(project);
 
   return (
-    <section id="work" className="section shell work" aria-labelledby="work-heading">
-      <div className="section-head">
-        <h2 id="work-heading">Selected work<span>.</span></h2>
-        <p>Tools and labs for threat analysis, open-source investigations, and cybersecurity education.</p>
-      </div>
-      <div className="filters" role="group" aria-label="Filter projects">
-        {Object.entries(filters).map(([key, label]) => (
-          <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>{label}</button>
-        ))}
-      </div>
-      <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'} shown</p>
-      <div className="project-selector" role="group" aria-label="Select a project">
-        {visible.map(item => (
-          <button key={item.title} type="button" aria-controls="project-view" aria-pressed={project.title === item.title} onClick={() => setSelected(item.title)}>
-            <span className={'project-thumb ' + item.art}><ProjectArt art={item.art} /></span>
-            <span>{item.title}</span>
-          </button>
-        ))}
-      </div>
-      <article id="project-view" className="project-view">
-        <div className={'case-art ' + project.art}><ProjectArt art={project.art} /></div>
-        <div className="case-copy">
-          <div className="case-top">
-            <p className="meta">{project.label}</p>
-            <div className="case-controls" hidden={visible.length < 2}>
-              <button type="button" className="icon-button" aria-label="Previous project" onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
-              <button type="button" className="icon-button" aria-label="Next project" onClick={() => step(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+    <section ref={ref} className="sec" id="work" aria-labelledby="work-title">
+      <SectionHead id="work-title" num="05" title="PROJECTS" sub="INTELLIGENCE · SECURITY SYSTEMS · BUILDS" icon={FolderGit2} />
+
+      <div className="proj-shell reveal">
+        <div className="proj-filters" role="group" aria-label="Filter projects">
+          {projectFilters.map(f => (
+            <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => {
+              setFilter(f.key);
+              const first = projects.find(p => f.key === 'all' || p.categories.includes(f.key));
+              if (first) setSelected(first.title);
+            }}>{f.label}</button>
+          ))}
+        </div>
+
+        <div className="proj-grid">
+          <div className="proj-deck" role="group" aria-label="Choose a project">
+            <div className="deck-main swap-in" key={project.title}>
+              <img src={project.image} alt="" loading="lazy" />
+              <span className="deck-name">{project.title}</span>
+            </div>
+            <div className="deck-cards">
+              {visible.map(p => {
+                const n = projects.indexOf(p) + 1;
+                return (
+                  <button key={p.title} type="button" aria-pressed={p.title === project.title} onClick={() => setSelected(p.title)} aria-label={p.title}>
+                    <img src={p.image} alt="" loading="lazy" />
+                    <span className="deck-num">{String(n).padStart(2, '0')}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <div>
-            <h3 aria-live="polite">{project.title}</h3>
-            <p>{project.summary}</p>
-            <ul className="tags" aria-label="Technologies">{project.tools.map(tool => <li key={tool}>{tool}</li>)}</ul>
-            <details key={project.title}><summary>Project details</summary><p>{project.details}</p></details>
+
+          <div className="proj-body swap-in" key={project.title + '-body'}>
+            <p className="mono-xs accent-text">{String(index + 1).padStart(2, '0')} — {project.full}</p>
+            <span className="tag-chip"><Trophy size={11} /> {project.badge}</span>
+            <h3 className="proj-title">{project.title}</h3>
+            <p className="muted">{project.summary}</p>
+            <p className="col-label mono-xs">ARCHITECTURE &amp; CAPABILITIES</p>
+            <ul className="cap-list">
+              {project.capabilities.map(c => <li key={c}><CircleCheck size={13} /> {c}</li>)}
+            </ul>
+            <ul className="tool-tags">
+              {project.tools.map(t => <li key={t}>{t}</li>)}
+            </ul>
+            <a className="btn-solid" href={profile.github} target="_blank" rel="noreferrer"><GithubIcon size={15} /> VIEW ON GITHUB</a>
           </div>
         </div>
-      </article>
+      </div>
     </section>
   );
 }

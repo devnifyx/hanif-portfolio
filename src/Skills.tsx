@@ -1,26 +1,84 @@
 import { useState } from 'react';
-import { Radar, Activity, Braces, Server, ScanLine } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, CodeXml, FolderGit2, Layers, Wrench } from 'lucide-react';
+import { projects, skillDomains } from './data';
+import { CountUp, SectionHead, icons, useReveal } from './ui';
 
-export const disciplines = [
-  { title: 'Threat intelligence', icon: Radar, tools: ['OSINT', 'MISP', 'OpenCTI'], project: 'LekirraX', detail: 'I bring public threat indicators together so an analyst can compare sources, classify findings, and investigate connections.' },
-  { title: 'Security monitoring', icon: Activity, tools: ['Cowrie', 'Wireshark', 'Zeek'], project: 'Cybersecurity Honeypot Lab', detail: 'I use decoy services, packet captures, and network logs to examine activity and reconstruct what happened.' },
-  { title: 'Development', icon: Braces, tools: ['Python', 'Flask', 'SQLite'], project: 'BaeSpy OSINT Toolkit', detail: 'I turn repeated investigation steps into small Python modules and give them a shared interface for collecting and reviewing evidence.' },
-  { title: 'Infrastructure', icon: Server, tools: ['Linux', 'Docker', 'Git'], project: 'Cybersecurity Honeypot Lab', detail: 'I use containers and Linux to run lab services and keep experiments reproducible.' }
-];
+const totalSkills = new Set(skillDomains.flatMap(d => d.tools.map(t => t.name))).size;
 
 export function Skills() {
+  const ref = useReveal<HTMLElement>();
   const [active, setActive] = useState(0);
-  const item = disciplines[active];
-  return <section id="skills" className="section shell skills" aria-labelledby="skills-heading">
-    <p className="eyebrow">TECHNICAL SKILLS</p><h2 id="skills-heading">Inside my <span>toolkit.</span></h2>
-    <div className="skills-console">
-      <div className="skill-switch" role="group" aria-label="Skill domain">{disciplines.map(({title, icon: Icon}, index) =>
-        <button key={title} type="button" aria-pressed={index === active} aria-controls="skill-panel" onClick={() => setActive(index)}><Icon size={21}/>{title}</button>)}</div>
-      <div id="skill-panel" className="skill-panel" aria-live="polite">
-        <ScanLine aria-hidden="true" size={32}/><h3>{item.title}</h3><p>{item.detail}</p>
-        <ul className="tags">{item.tools.map(tool => <li key={tool}>{tool}</li>)}</ul>
-        <p className="skill-example">Applied in <strong>{item.project}</strong></p>
+  const d = skillDomains[active];
+  const Icon = icons[d.icon];
+  const step = (n: number) => setActive((active + n + skillDomains.length) % skillDomains.length);
+
+  return (
+    <section ref={ref} className="sec" id="skills" aria-labelledby="skills-title">
+      <SectionHead id="skills-title" num="03" title="TECHNICAL SKILLS" sub="LANGUAGES · FRAMEWORKS · SECURITY TOOLS" icon={CodeXml} />
+
+      <div className="stack-head reveal">
+        <div>
+          <p className="mono-xs accent-text">// &lt;/&gt; TECHNICAL STACK</p>
+          <p className="stack-title">Stack &amp; <em>Tools</em></p>
+          <p className="muted">Technologies, frameworks, security tools and platforms I use to investigate, monitor and build.</p>
+        </div>
+        <div className="stack-stats">
+          <div><Layers size={14} /><strong><CountUp value={String(skillDomains.length).padStart(2, '0')} /></strong><small>DOMAINS</small></div>
+          <div><Wrench size={14} /><strong><CountUp value={totalSkills + '+'} /></strong><small>SKILLS</small></div>
+          <div><FolderGit2 size={14} /><strong><CountUp value={String(projects.length).padStart(2, '0')} /></strong><small>PROJECTS</small></div>
+        </div>
       </div>
-    </div>
-  </section>;
+
+      <div className="domain-tabs reveal" role="tablist" aria-label="Skill domains">
+        <button type="button" className="round-btn" aria-label="Previous domain" onClick={() => step(-1)}><ChevronLeft size={16} /></button>
+        <div className="domain-track">
+          {skillDomains.map((s, i) => {
+            const I = icons[s.icon];
+            return (
+              <button key={s.title} role="tab" type="button" aria-selected={i === active} aria-controls="domain-panel" className="domain-tab" onClick={() => setActive(i)}>
+                <I size={18} /><span>{s.short}</span>
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" className="round-btn" aria-label="Next domain" onClick={() => step(1)}><ChevronRight size={16} /></button>
+      </div>
+
+      <div id="domain-panel" role="tabpanel" className="domain-panel swap-in" key={d.title}>
+        <div className="domain-img">
+          <img src={d.image} alt="" loading="lazy" />
+          <span className="mono-xs dim dm-l">MODULE // {String(active + 1).padStart(2, '0')}</span>
+          <span className="mono-xs accent-text dm-r">● ACTIVE</span>
+        </div>
+        <div className="domain-body">
+          <p className="mono-xs accent-text">DOMAIN {String(active + 1).padStart(2, '0')}</p>
+          <h3><Icon size={22} className="accent-text" /> {d.title}</h3>
+          <p className="muted">{d.detail}</p>
+          <div className="domain-cols">
+            <div>
+              <p className="col-label"><span className="dot" /> Tools &amp; Technologies</p>
+              <ul className="tool-grid">
+                {d.tools.map(t => (
+                  <li key={t.name}><span className={'tool-logo tone-' + t.tone}>{t.name.slice(0, 2)}</span>{t.name}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="col-label"><span className="dot" /> Used in Projects</p>
+              <ul className="used-list">
+                {d.projects.map(p => (
+                  <li key={p.name}>
+                    <a href="#work"><span className="sq-icon"><FolderGit2 size={13} /></span><span><strong>{p.name}</strong><small>{p.note}</small></span><ArrowUpRight size={13} /></a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="dots" aria-hidden="true">
+        {skillDomains.map((_, i) => <span key={i} className={i === active ? 'on' : ''} />)}
+      </div>
+    </section>
+  );
 }
