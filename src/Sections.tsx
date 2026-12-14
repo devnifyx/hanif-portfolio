@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Award, CodeXml, ContactRound, Download, GraduationCap, Mail, MapPin, Pause, Play, Radar, ScanFace, ShieldCheck } from 'lucide-react';
+import { CursorTrail, RadarCompanion } from './HeroEffects';
 
 export const profiles = {
   github: 'https://github.com/devnifyx',
@@ -9,6 +10,29 @@ export const profiles = {
 };
 
 const specialties = ['Threat intelligence', 'OSINT', 'Defensive security', 'Software development'];
+const scrambleGlyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+?';
+
+function SpecialtyText({ text, paused }: { text: string; paused: boolean }) {
+  const [display, setDisplay] = useState(text);
+
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const started = performance.now();
+    const interval = window.setInterval(() => {
+      const progress = Math.min(1, (performance.now() - started) / 380);
+      const revealed = Math.floor(progress * text.length);
+      setDisplay(Array.from(text, (letter, index) => {
+        return index < revealed || letter === ' ' ? letter : scrambleGlyphs[Math.floor(Math.random() * scrambleGlyphs.length)];
+      }).join(''));
+      if (progress === 1) window.clearInterval(interval);
+    }, 45);
+
+    return () => window.clearInterval(interval);
+  }, [text, paused]);
+
+  return <span className="specialty-animated">{paused ? text : display}</span>;
+}
 
 function HeroSpecialty() {
   const [current, setCurrent] = useState(0);
@@ -39,7 +63,7 @@ function HeroSpecialty() {
       <span className="sr-only">Focus areas: {specialties.join(', ')}.</span>
       <div className="specialty-display" aria-hidden="true" data-width-reference={specialties.at(-1)}>
         <span className="specialty-static">Threat intelligence / OSINT</span>
-        <span className="specialty-animated" key={current}>{specialties[current]}</span>
+        <SpecialtyText key={current} text={specialties[current]} paused={paused} />
       </div>
       <button className="icon-button specialty-toggle" type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Resume specialty animation' : 'Pause specialty animation'} title={paused ? 'Resume animation' : 'Pause animation'}>
         {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
@@ -50,25 +74,38 @@ function HeroSpecialty() {
 
 export function Hero() {
   const [avatar, setAvatar] = useState(false);
+  const hero = useRef<HTMLElement>(null);
   return (
-    <section className="hero" id="home" aria-labelledby="hero-heading">
+    <section ref={hero} className="hero" id="home" aria-labelledby="hero-heading">
+      <CursorTrail hero={hero} />
       <div className="shell">
         <div className="hero-inner">
           <div className="hero-copy">
             <p className="eyebrow hero-byline">Muhammad Hanif</p>
             <h1 id="hero-heading">Cybersecurity <span>graduate.</span></h1>
             <HeroSpecialty />
+            <p className="hero-builder">Tool builder.</p>
             <p className="hero-intro">I build tools to investigate threats, connect clues across public sources, and help security teams understand what they’re seeing.</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#work">Explore projects</a>
               <a className="button button-outline" href={profiles.resume}>View résumé <Download size={16} aria-hidden="true" /></a>
             </div>
           </div>
-          <figure className="hero-figure">
+          <figure className="hero-figure" onPointerMove={event => {
+            if (event.pointerType !== 'mouse') return;
+            const figure = event.currentTarget;
+            const bounds = figure.getBoundingClientRect();
+            figure.style.setProperty('--portrait-turn-x', ((.5 - (event.clientY - bounds.top) / bounds.height) * 7) + 'deg');
+            figure.style.setProperty('--portrait-turn-y', (((event.clientX - bounds.left) / bounds.width - .5) * 8) + 'deg');
+          }} onPointerLeave={event => {
+            event.currentTarget.style.removeProperty('--portrait-turn-x');
+            event.currentTarget.style.removeProperty('--portrait-turn-y');
+          }}>
             <div className="hero-frame" data-avatar={avatar}>
               <img className="portrait-photo" src="/assets/hanif-opensoc.webp" alt="Muhammad Hanif at the OpenSOC SEA-NREN Initiative" width="960" height="1200" fetchPriority="high" />
               <img className="portrait-avatar" src="/assets/hanif-analyst.webp" alt="" width="800" height="1000" decoding="async" fetchPriority="low" />
               <span className="portrait-scan" aria-hidden="true" />
+              <span className="portrait-sweep" aria-hidden="true" />
               <button className="portrait-mode" type="button" onClick={() => setAvatar(!avatar)} aria-pressed={avatar} aria-label="Analyst avatar" title="Switch between photo and analyst avatar">
                 <span><ScanFace size={18} aria-hidden="true" /> Switch view</span>
               </button>
@@ -82,6 +119,7 @@ export function Hero() {
             <a href={profiles.linkedin} aria-label="LinkedIn" title="LinkedIn"><ContactRound size={17} aria-hidden="true" /></a>
             <a href={'mailto:' + profiles.email} aria-label="Email" title="Email"><Mail size={17} aria-hidden="true" /></a>
           </div>
+          <RadarCompanion hero={hero} />
           <a className="section-jump" href="#about">About me</a>
         </div>
       </div>
