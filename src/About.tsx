@@ -1,4 +1,5 @@
 import { projects } from './projectData';
+import { profiles } from './Sections';
 
 import { disciplines } from './Skills';
 import { ChartNoAxesColumnIncreasing, GraduationCap, MapPin, Mail, Link2, Code2, Crosshair } from 'lucide-react';
@@ -6,7 +7,7 @@ import { ChartNoAxesColumnIncreasing, GraduationCap, MapPin, Mail, Link2, Code2,
 export function About() {
   return <section className="about" id="about" aria-labelledby="about-heading">
     <div className="shell section">
-      <div className="about-rule"><p className="eyebrow">ABOUT ME</p><span>Muhammad Hanif</span></div>
+      <p className="eyebrow">About me</p>
       <div className="profile-layout">
         <div className="profile-bio">
           <h2 id="about-heading">I investigate<br /><span>cyber threats.</span></h2>
@@ -30,9 +31,9 @@ export function About() {
       </div>
       <address className="profile-contact">
         <div><small><MapPin size={14}/> Based in</small><strong>Malaysia</strong></div>
-        <a href="mailto:mhanifnzm168@gmail.com"><small><Mail size={14}/> Email</small><strong>mhanifnzm168@gmail.com</strong></a>
-        <a href="https://github.com/devnifyx"><small><Code2 size={14}/> GitHub</small><strong>devnifyx</strong></a>
-        <a href="https://www.linkedin.com/in/muhammad-hanif04/"><small><Link2 size={14}/> LinkedIn</small><strong>Muhammad Hanif</strong></a>
+        <a href={'mailto:' + profiles.email}><small><Mail size={14}/> Email</small><strong>{profiles.email}</strong></a>
+        <a href={profiles.github}><small><Code2 size={14}/> GitHub</small><strong>devnifyx</strong></a>
+        <a href={profiles.linkedin}><small><Link2 size={14}/> LinkedIn</small><strong>Muhammad Hanif</strong></a>
       </address>
     </div>
   </section>;
