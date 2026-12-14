@@ -1,11 +1,15 @@
+import { Fingerprint, Layers, Mail, MapPin, SquareTerminal } from 'lucide-react';
+import { useState } from 'react';
+
 export function Hero() {
+  const [mono, setMono] = useState(false);
   return (
     <section className="hero" id="home" aria-labelledby="hero-heading">
       <div className="shell hero-inner">
         <div className="hero-copy">
-          <p className="eyebrow">I’M MUHAMMAD HANIF</p>
-          <h1 id="hero-heading">Cybersecurity<br />graduate<span>.</span></h1>
-          <p className="hero-specialty">Threat intelligence &amp; OSINT</p>
+          <p className="eyebrow hero-byline"><Fingerprint size={20}/> MUHAMMAD HANIF</p>
+          <h1 id="hero-heading">Cybersecurity<br /><em>graduate</em><span>.</span></h1>
+          <p className="hero-specialty"><SquareTerminal aria-hidden="true" size={21} /> Threat intelligence &amp; OSINT</p>
           <p className="hero-intro">I build tools to investigate threats, connect clues across public sources, and help security teams understand what they’re seeing.</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#work">Explore projects</a>
@@ -13,12 +17,13 @@ export function Hero() {
           </div>
         </div>
         <figure className="hero-figure">
-          <div className="hero-frame">
+          <div className={mono ? "hero-frame mono" : "hero-frame"}>
             <img src="assets/hanif-opensoc.webp" alt="Muhammad Hanif at the OpenSOC SEA-NREN Initiative" width="960" height="1200" fetchPriority="high" />
+            <button className="portrait-mode" type="button" onClick={() => setMono(!mono)} aria-pressed={mono} aria-label="Monochrome portrait" title="Monochrome portrait"><Layers size={17}/></button>
             <span className="geometry geometry-top" aria-hidden="true"></span>
             <span className="geometry geometry-bottom" aria-hidden="true"></span>
           </div>
-          <figcaption><span><i aria-hidden="true"></i> OPENSOC SEA-NREN</span><span>BASED IN MALAYSIA</span></figcaption>
+          <figcaption><span><i aria-hidden="true"></i> OPENSOC SEA-NREN</span><span><MapPin size={13}/> MALAYSIA</span></figcaption>
         </figure>
       </div>
       <div className="shell hero-footer">
@@ -45,7 +50,7 @@ export function Experience() {
         <li><p className="meta">JUL – NOV 2024</p><div><h3>IT Intern</h3><p className="organization">Kilang Beras Seri Merbok Sdn. Bhd. · Alor Setar</p><p>Supported workstation maintenance, troubleshooting, and day-to-day networking and server room operations.</p></div></li>
       </ol>
 
-      <div className="credentials">
+      <div className="credentials" id="education">
         <div>
           <h3>Education</h3>
           <ul className="credential-list">
@@ -76,7 +81,7 @@ export function Contact() {
           <p>Open to security analyst roles, cybersecurity research, and project collaborations.</p>
         </div>
         <div className="contact-links">
-          <a className="button button-primary" href="mailto:mhanifnzm168@gmail.com">Email me</a>
+          <a className="button button-primary" href="mailto:mhanifnzm168@gmail.com"><Mail size={17}/> Email me</a>
           <a className="button button-outline" href="https://www.linkedin.com/in/muhammad-hanif04/">LinkedIn</a>
         </div>
       </div>

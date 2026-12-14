@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const sections = { home: 'Home', about: 'About', work: 'Projects', experience: 'Experience', contact: 'Contact' };
+const sections = { home: 'Home', about: 'About', skills: 'Skills', work: 'Projects', experience: 'Experience', education: 'Education', contact: 'Contact' };
 
 export function Header() {
   const [open, setOpen] = useState(false);
