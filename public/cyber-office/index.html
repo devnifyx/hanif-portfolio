@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-MY">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1113" />
+    <title>Cyber Office • Muhammad Hanif</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="../assets/kubus-zamrud.svg" type="image/svg+xml" sizes="any" />
+    <link rel="stylesheet" href="office.css" />
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="scene"
+        aria-label="3D cyber security office. Use the station menu to explore."
+        tabindex="0"
+      ></canvas>
+      <div id="markers"></div>
+      <header>
+        <div class="brand">
+          <a href="../" aria-label="Muhammad Hanif — back to portfolio" title="Back to portfolio">
+            <img class="brand-logo" src="../assets/kubus-zamrud.svg" width="40" height="40" alt="" />
+            <span class="brand-name">MUHAMMAD HANIF</span>
+          </a>
+          <h1>Cyber Office</h1>
+        </div>
+        <div class="tools">
+          <span class="status"><i></i> SYSTEM ONLINE</span>
+          <button id="playback" aria-label="Pause animations"></button>
+          <button id="sound" aria-label="Enable sound" title="Sound" aria-pressed="false"></button>
+          <button id="help" aria-label="View controls" title="Controls"></button>
+          <button id="full" aria-label="Enter fullscreen" title="Fullscreen"></button>
+        </div>
+      </header>
+      <div id="loading" role="status">Building workspace…</div>
+      <aside id="details" aria-label="Station details" hidden>
+        <div class="eyebrow">
+          <span id="number"></span><button id="close" aria-label="Back to overview"></button>
+        </div>
+        <h2 id="station-title" tabindex="-1"></h2>
+        <p id="intro"></p>
+        <div class="eyebrow data-head"><span id="feed"></span><span class="sim">SIMULATION</span></div>
+        <div id="records"></div>
+        <p id="note" aria-live="polite"></p>
+      </aside>
+      <div class="zoom">
+        <button id="plus" aria-label="Zoom in" title="Zoom in"></button>
+        <button id="minus" aria-label="Zoom out" title="Zoom out"></button>
+        <button id="reset" aria-label="Reset camera" title="Reset camera"></button>
+      </div>
+      <footer>
+        <nav aria-label="Stations"></nav>
+        <div class="hints"></div>
+      </footer>
+      <dialog aria-labelledby="controls-title">
+        <form method="dialog"><button id="dismiss" aria-label="Close controls"></button></form>
+        <h2 id="controls-title">Explore the office</h2>
+        <p>
+          Choose a workstation or the network globe to get a closer look. Select a sample record to see how
+          the team handles it.
+        </p>
+        <dl>
+          <dt>Orbit</dt>
+          <dd>Drag or use arrow keys</dd>
+          <dt>Zoom</dt>
+          <dd>Scroll, pinch or press + / −</dd>
+          <dt>Stations</dt>
+          <dd>Keys 1 – 5</dd>
+          <dt>Overview</dt>
+          <dd>Esc or 0</dd>
+        </dl>
+        <small>All activity shown here is simulated.</small>
+      </dialog>
+    </main>
+    <script type="module" src="office.js"></script>
+  </body>
+</html>

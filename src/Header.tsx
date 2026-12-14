@@ -38,8 +38,8 @@ export function Header() {
     <header className={'site-header' + (scrolled ? ' is-scrolled' : '')} onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
       <span className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <div className="header-inner">
-        <a href="#home" className="brand" onClick={() => setOpen(false)}>
-          <span className="monogram">{profile.short}</span>
+        <a href="#home" className="brand" aria-label={profile.name + ' — Home'} onClick={() => setOpen(false)}>
+          <img className="brand-logo" src="/assets/kubus-zamrud.svg" width="40" height="40" alt="" />
           <span className="brand-name">{profile.name.toUpperCase()}</span>
         </a>
         <nav id="site-menu" className={'site-menu' + (open ? ' open' : '')} aria-label="Main navigation">
