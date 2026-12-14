@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleCheck, FolderGit2, Trophy } from 'lucide-react';
+import { CircleCheck, FolderGit2, Play, Trophy } from 'lucide-react';
 import { profile, projectFilters, projects } from './data';
 import { GithubIcon, SectionHead, useReveal } from './ui';
 
@@ -57,7 +57,10 @@ export function Projects() {
             <ul className="tool-tags">
               {project.tools.map(t => <li key={t}>{t}</li>)}
             </ul>
-            <a className="btn-solid" href={profile.github} target="_blank" rel="noreferrer"><GithubIcon size={15} /> VIEW ON GITHUB</a>
+            <div className="proj-actions">
+              {project.tour && <a className="btn-solid" href={project.tour} target="_blank" rel="noreferrer"><Play size={14} /> WATCH PROJECT TOUR</a>}
+              <a className={project.tour ? 'btn-outline' : 'btn-solid'} href={profile.github} target="_blank" rel="noreferrer"><GithubIcon size={15} /> VIEW ON GITHUB</a>
+            </div>
           </div>
         </div>
       </div>

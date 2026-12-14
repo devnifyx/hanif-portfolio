@@ -1,4 +1,4 @@
-import { ArrowUpRight, Building2, Calendar, FlaskConical, Microscope, Route, Trophy } from 'lucide-react';
+import { ArrowUpRight, Building2, Calendar, FlaskConical, Microscope, Play, Route, Trophy } from 'lucide-react';
 import { journey, journeyStats, research } from './data';
 import { CountUp, SectionHead, useReveal } from './ui';
 
@@ -30,6 +30,7 @@ export function Research() {
               return <div key={x.label}><dt><I size={13} /> {x.label}</dt><dd>{x.value}</dd></div>;
             })}
           </dl>
+          {f.tour && <a className="btn-solid" href={f.tour} target="_blank" rel="noreferrer"><Play size={14} /> WATCH THE LEKIRRAX TOUR</a>}
         </div>
       </article>
 

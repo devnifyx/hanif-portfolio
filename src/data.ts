@@ -228,6 +228,7 @@ export const projects = [
     summary: 'A platform that brings open-source threat data into one place for AI-assisted classification, analysis, and visualization. LekirraX combines data collection, classification, and dashboards in one analyst workflow.',
     capabilities: ['Open-source threat collection', 'AI-assisted classification', 'Analyst dashboards'],
     tools: ['Python', 'Node.js', 'MariaDB'],
+    tour: '/lekirrax-tour.html',
   },
   {
     title: 'BaeSpy',
@@ -238,6 +239,7 @@ export const projects = [
     summary: 'A modular toolkit for gathering and organizing public information during cybersecurity investigations. Investigation tasks live in separate modules; Flask handles the interface and SQLite stores investigation data locally.',
     capabilities: ['Modular investigation tasks', 'Shared review interface', 'Local evidence store'],
     tools: ['Python', 'Flask', 'SQLite'],
+    tour: undefined as string | undefined,
   },
   {
     title: 'Honeypot Lab',
@@ -306,6 +308,7 @@ export const research = {
       { label: 'RECOGNITION', value: 'MariaDB Hackathon 2026 · 2nd' },
     ],
     image: gen('research-lekirrax'),
+    tour: '/lekirrax-tour.html',
   },
   ongoing: [
     {
