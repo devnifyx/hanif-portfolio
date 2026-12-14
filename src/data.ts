@@ -94,9 +94,11 @@ export const skillDomains: SkillDomain[] = [
     detail: 'Turning repeated investigation steps into small Python modules, web apps, and dashboards with a shared interface.',
     tools: [
       { name: 'Python', tone: 'b' }, { name: 'Flask', tone: 'w' }, { name: 'Node.js', tone: 'g' },
-      { name: 'React', tone: 'c' }, { name: 'TypeScript', tone: 'b' }, { name: 'Pyodide', tone: 'o' },
+      { name: 'React', tone: 'c' }, { name: 'TypeScript', tone: 'b' }, { name: 'Electron', tone: 'c' },
+      { name: 'Pyodide', tone: 'o' },
     ],
     projects: [
+      { name: 'PHANTOM', note: 'Electron + React + Python' },
       { name: 'BaeSpy', note: 'Flask + SQLite toolkit' },
       { name: 'CTF Arena', note: 'React learning platform' },
       { name: 'LekirraX', note: 'Python + Node.js' },
@@ -109,11 +111,13 @@ export const skillDomains: SkillDomain[] = [
     image: gen('skill-dev'),
     detail: 'Storing investigation data and threat records so they can be queried, compared, and visualized later.',
     tools: [
-      { name: 'MariaDB', tone: 'o' }, { name: 'SQLite', tone: 'b' }, { name: 'Supabase', tone: 'g' },
+      { name: 'MariaDB', tone: 'o' }, { name: 'SQLite', tone: 'b' }, { name: 'SQLCipher', tone: 'p' },
+      { name: 'Supabase', tone: 'g' },
     ],
     projects: [
       { name: 'LekirraX', note: 'MariaDB Hackathon 2026' },
       { name: 'CTF Arena', note: 'Live scoreboard' },
+      { name: 'PHANTOM', note: 'Encrypted SQLCipher store' },
     ],
   },
   {
@@ -127,6 +131,7 @@ export const skillDomains: SkillDomain[] = [
     ],
     projects: [
       { name: 'Honeypot Lab', note: 'Dockerised Cowrie' },
+      { name: 'PHANTOM', note: 'Docker tool sandboxes' },
     ],
   },
 ];
@@ -218,7 +223,12 @@ export const experiences = [
   },
 ];
 
-export const projects = [
+export type Project = {
+  title: string; full: string; badge: string; categories: string[]; image: string;
+  summary: string; capabilities: string[]; tools: string[]; tour?: string;
+};
+
+export const projects: Project[] = [
   {
     title: 'LekirraX',
     full: 'THREAT INTELLIGENCE · FINAL YEAR PROJECT',
@@ -231,6 +241,16 @@ export const projects = [
     tour: '/lekirrax-tour.html',
   },
   {
+    title: 'PHANTOM',
+    full: 'PENETRATION TESTING · SECURITY AUDITING WORKBENCH',
+    badge: '16 SECURITY MODULES',
+    categories: ['pentest', 'defense'],
+    image: gen('project-phantom'),
+    summary: 'A Windows-native desktop workbench for authorized penetration testing and security auditing. It brings reconnaissance, exploitation, forensics, and reporting into one workspace, backed by an encrypted local database and a tamper-evident audit log, with every active scan gated by an explicit, logged authorization.',
+    capabilities: ['16 red & blue team modules', 'Docker-sandboxed risky tooling', 'Hash-chained audit log', 'PANIC emergency teardown'],
+    tools: ['Electron', 'React', 'TypeScript', 'Python', 'SQLCipher', 'Docker'],
+  },
+  {
     title: 'BaeSpy',
     full: 'OSINT TOOLKIT · OPEN-SOURCE INTELLIGENCE',
     badge: 'MODULAR TOOLKIT',
@@ -239,7 +259,6 @@ export const projects = [
     summary: 'A modular toolkit for gathering and organizing public information during cybersecurity investigations. Investigation tasks live in separate modules; Flask handles the interface and SQLite stores investigation data locally.',
     capabilities: ['Modular investigation tasks', 'Shared review interface', 'Local evidence store'],
     tools: ['Python', 'Flask', 'SQLite'],
-    tour: undefined as string | undefined,
   },
   {
     title: 'Honeypot Lab',
@@ -266,6 +285,7 @@ export const projects = [
 export const projectFilters = [
   { key: 'all', label: 'All' },
   { key: 'intel', label: 'Threat Intel' },
+  { key: 'pentest', label: 'Pentest' },
   { key: 'osint', label: 'OSINT' },
   { key: 'defense', label: 'Defensive' },
   { key: 'education', label: 'Education' },
@@ -335,6 +355,7 @@ export const journey = [
   { year: '2026', items: [
     'LekirraX — Final year threat intelligence platform · 2nd place, MariaDB Hackathon',
     'Google Cybersecurity Professional Certificate',
+    'PHANTOM — Desktop workbench for authorized penetration testing & security auditing (Jul 2026 — Present)',
     'Freelance AI Engineer & Software Developer (Jun 2026 — Present)',
     'OSINT & Cyber Threat Intelligence Intern — BitRanger Sdn. Bhd., Penang (Jul 2026 — Present)',
     'Graduating Bachelor of IT (Honours) in Cyber Security',
