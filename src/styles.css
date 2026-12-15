@@ -113,7 +113,24 @@ a.tag-chip:hover { background: var(--a20); }
 .site-header::before { content: ''; position: absolute; inset: 0; z-index: -1; transition: background .3s; }
 .site-header.is-scrolled { border-color: var(--line); }
 .site-header.is-scrolled::before { background: rgba(14, 17, 19, .78); backdrop-filter: blur(14px); }
-.scroll-progress { position: absolute; left: 0; top: 0; height: 2px; width: 100%; transform-origin: left; background: linear-gradient(90deg, var(--deep), var(--accent)); box-shadow: 0 0 10px var(--accent); }
+.scroll-progress {
+  position: absolute; inset: 0 0 auto; height: 2px; pointer-events: none;
+  border-radius: 0 2px 2px 0; background: linear-gradient(90deg, var(--deep), var(--accent)); box-shadow: 0 0 8px var(--a35);
+  transform: scaleX(var(--scroll-progress, 0)); transform-origin: left; transition: transform 100ms ease-out;
+}
+@keyframes scroll-progress-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      animation: scroll-progress-fill auto linear both;
+      animation-timeline: scroll(root block);
+      transition: none;
+    }
+  }
+}
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--pad-r) 14px 36px; max-width: 1600px; margin: 0 auto; }
 .brand { display: flex; align-items: center; gap: 14px; font: 500 14px var(--display); letter-spacing: .02em; white-space: nowrap; }
 .brand-logo { filter: drop-shadow(0 0 8px var(--a20)); }
