@@ -279,17 +279,10 @@ footer {
   text-align: center;
 }
 nav {
+  position: relative;
   gap: 4px;
   border-radius: 12px;
   padding: 7px;
-}
-nav {
-  position: relative;
-}
-nav button {
-  position: relative;
-  z-index: 1;
-  transition: color 0.45s ease;
 }
 .nav-pill {
   position: absolute;
@@ -307,6 +300,9 @@ nav button {
     height 0.6s cubic-bezier(0.65, 0, 0.35, 1);
 }
 nav button {
+  position: relative;
+  z-index: 1;
+  transition: color 0.45s ease;
   font: 500 11px var(--mono);
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -881,9 +877,6 @@ dt {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-pill {
-    transition: none;
-  }
   * {
     transition: none !important;
   }

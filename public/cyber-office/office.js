@@ -44,22 +44,39 @@ const markers = stations.map((s, i) => {
   $('#markers').append(button)
   return button
 })
-const pill = document.createElement('span')
-pill.className = 'nav-pill'
-pill.ariaHidden = 'true'
-nav.append(pill)
-function movePill() {
-  const on = tabs.find((b) => b.getAttribute('aria-pressed') === 'true')
-  if (!on) return
-  pill.style.cssText = `left:${on.offsetLeft}px;top:${on.offsetTop}px;width:${on.offsetWidth}px;height:${on.offsetHeight}px`
-}
 const tabs = [{ name: 'Overview' }, ...stations].map((s, i) => {
   const button = document.createElement('button')
   button.innerHTML = icon(s.name) + s.name
+  button.setAttribute('aria-pressed', String(i === 0))
   button.onclick = () => select(i - 1)
   nav.append(button)
   return button
 })
+// Appended after the tabs so `nav button:first-child` still matches Overview.
+const pill = document.createElement('span')
+pill.className = 'nav-pill'
+pill.setAttribute('aria-hidden', 'true')
+nav.append(pill)
+function movePill(instant = false) {
+  const on = tabs.find((b) => b.getAttribute('aria-pressed') === 'true')
+  if (!on) return
+  if (instant) pill.style.transition = 'none'
+  Object.assign(pill.style, {
+    left: on.offsetLeft + 'px',
+    top: on.offsetTop + 'px',
+    width: on.offsetWidth + 'px',
+    height: on.offsetHeight + 'px',
+  })
+  if (instant) {
+    pill.offsetWidth // flush the jump before restoring the slide transition
+    pill.style.transition = ''
+  }
+}
+// Snap (don't slide) whenever tab geometry changes: first layout, web-font swap,
+// viewport resize. Runs without WebGL too, so the pill is placed even on the fallback.
+const pillObserver = new ResizeObserver(() => movePill(true))
+pillObserver.observe(nav)
+tabs.forEach((tab) => pillObserver.observe(tab))
 for (const key of ['close', 'dismiss', 'help', 'plus', 'minus', 'reset', 'sound', 'full']) {
   $('#' + key).innerHTML = icon({ dismiss: 'close', sound: 'muted' }[key] || key)
 }
@@ -243,7 +260,6 @@ function resize() {
     ' to explore</span>'
   layout()
   Object.assign(view, target)
-  movePill()
   schedule()
 }
 function zoom(factor) {

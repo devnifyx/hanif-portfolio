@@ -76,8 +76,8 @@ export function Hero() {
             onPointerLeave={e => { if (e.pointerType === 'mouse') setAvatar(false); }}
             onPointerUp={e => { if (e.pointerType !== 'mouse') setAvatar(a => !a); }}
           >
-            <img className="p-photo" src="/assets/hanif-analyst.webp" alt="" width="800" height="1000" fetchPriority="high" />
-            <img className="p-avatar" src="/assets/hanif-opensoc.webp" alt="Muhammad Hanif" width="960" height="1200" decoding="async" />
+            <img className="p-photo" src="/assets/hanif-analyst.webp" alt="Muhammad Hanif" width="800" height="1000" fetchPriority="high" />
+            <img className="p-avatar" src="/assets/hanif-opensoc.webp" alt="" width="960" height="1200" decoding="async" />
             <span className="p-wipe" aria-hidden="true" />
             <span className="p-scan" aria-hidden="true" />
             <span className="p-switch" aria-hidden="true">
