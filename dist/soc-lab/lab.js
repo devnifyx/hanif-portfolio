@@ -46,14 +46,33 @@ for (const port of ports) {
   button.style.setProperty('--tone', port.color);
   const info = document.createElement('span');
   info.append(element('strong', port.name), document.createElement('small'));
-  button.append(info, element('em', 'Port ' + String(port.number).padStart(2, '0')));
+  const jack = element('span', String(port.number).padStart(2, '0'));
+  jack.className = 'jack';
+  jack.setAttribute('aria-hidden', 'true');
+  button.append(jack, info, element('em', port.number === 7 ? 'Mirror' : port.number === 2 ? 'Uplink' : port.number === 6 ? 'Mgmt' : 'Access'));
+  button.setAttribute('aria-label', port.name + ', port ' + port.number);
   button.addEventListener('click', () => choose(selected === port ? null : port));
   $('#ports').append(button);
   port.button = button;
 }
 
+for (const [label, tone] of [['Uplink', ports[0].color], ['Victim', ports[1].color], ['Attacker', ports[2].color], ['Mgmt', ports[3].color], ['Mirror', ports[4].color]]) {
+  const item = element('li', label);
+  item.style.setProperty('--tone', tone);
+  $('#legend').append(item);
+}
+
+let counter = 0;
 function setTraffic(play) {
   traffic.setAttribute('aria-pressed', play);
+  $('#live').hidden = !play;
+  clearInterval(counter);
+  if (play) {
+    let packets = 0;
+    const tick = () => { packets += 3 + Math.floor(Math.random() * 9); $('#pkts').textContent = packets.toLocaleString('en-MY'); };
+    tick();
+    counter = setInterval(tick, 420);
+  }
   lab.flow(play);
 }
 
@@ -68,7 +87,13 @@ function choose(port) {
   }
   const detail = $('#detail');
   detail.style.setProperty('--detail-tone', port?.color ?? 'var(--green)');
+  const route = port
+    ? (port.number === 7 ? 'Ports 04 + 05 → Port 07' : 'Port ' + String(port.number).padStart(2, '0') + (port.number === 4 || port.number === 5 ? ' · mirrored to 07' : ''))
+    : 'VLAN 10 · 192.168.10.0/24';
+  const tag = element('span', route);
+  tag.className = 'route';
   detail.replaceChildren(
+    tag,
     element('h3', port?.title ?? 'Managed switch · 8 ports'),
     element('p', port?.text ?? 'Port 2 links the lab to the router. The switch mirrors traffic from the two Pis on ports 4 and 5 to the sensor on port 7. Port 6 handles sensor management.'),
   );
@@ -91,12 +116,13 @@ function addressPlan() {
   const addresses = $('#addresses');
   addresses.replaceChildren();
   const hosts = [
-    [ports[0].addressName, base + ports[0].host], ['Manager', base + '2'], ['Searcher', base + '3'],
-    ...ports.slice(1).map(port => [port.name, port.host ? base + port.host : 'No IP']),
-    ['Laptop pool', base + '7 and up'],
+    [ports[0].addressName, base + ports[0].host, ports[0].color], ['Manager', base + '2', '#9fb0aa'], ['Searcher', base + '3', '#9fb0aa'],
+    ...ports.slice(1).map(port => [port.name, port.host ? base + port.host : 'No IP', port.color]),
+    ['Laptop pool', base + '7 and up', '#9fb0aa'],
   ];
-  for (const [name, ip] of hosts) {
+  for (const [name, ip, tone] of hosts) {
     const item = document.createElement('div');
+    item.style.setProperty('--tone', tone);
     item.append(element('dt', name), element('dd', ip));
     addresses.append(item);
   }
