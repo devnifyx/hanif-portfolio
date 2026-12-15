@@ -62,10 +62,26 @@
           <div id="labels" hidden></div>
           <div id="diagram" role="group" aria-label="2D network topology" hidden></div>
         </div>
+        <div id="scenario" class="scenario" aria-live="polite" hidden>
+          <div class="sc-steps" id="sc-steps" role="group" aria-label="Scenario steps"></div>
+          <div class="sc-body"><span class="sc-kicker" id="sc-kicker"></span><h3 id="sc-title"></h3><p id="sc-text"></p></div>
+          <div class="sc-ctrl">
+            <button id="sc-prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button id="sc-play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+            <button id="sc-next" type="button" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button id="sc-close" type="button" aria-label="Close scenario"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </div>
+        </div>
         <div class="toolbar" hidden>
-          <button id="traffic" aria-pressed="false" title="Animate simulated port mirroring">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Mirror demo</span>
-          </button>
+          <div class="left">
+            <button id="traffic" aria-pressed="false" title="Animate simulated port mirroring">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Mirror demo</span>
+            </button>
+            <button id="scenario-btn" aria-pressed="false" aria-controls="scenario" title="Walk through a simulated attack and detection">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M10 9l5 3-5 3z"/></svg><span>Attack scenario</span>
+            </button>
+          </div>
+          <p class="hint" data-state="idle" aria-live="polite"><i aria-hidden="true"></i><span id="hint">Select a switch port to see how it connects.</span></p>
           <div class="views">
             <button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
             <button id="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -73,7 +89,6 @@
             <button id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg></button>
           </div>
         </div>
-        <p class="hint" id="hint">Select a switch port to see how it connects.</p>
       </section>
       <aside aria-labelledby="guide-heading">
         <div class="aside-head">

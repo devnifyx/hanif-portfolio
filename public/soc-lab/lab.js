@@ -38,6 +38,15 @@ const base = '192.168.10.';
 const formatAddress = port => port.host ? base + port.host : 'Mirror · No IP';
 let mode = '3d';
 let selected = null;
+const scenarioSteps = [
+  { kicker: 'Recon', title: 'Attacker Pi scans the victim', text: 'The attacker (.5) runs an nmap scan against the victim (.6). Both sit on VLAN 10, so the switch forwards the probes from port 05 to port 04.' },
+  { kicker: 'Exploit', title: 'SQL injection against DVWA', text: 'The attacker sends a UNION SELECT payload to the DVWA login on the victim. Nothing in the lab blocks it: the goal is to see it, not stop it.' },
+  { kicker: 'Mirror', title: 'The switch copies the traffic', text: 'Every frame on ports 04 and 05 is copied to port 07. The sensor’s monitor NIC has no IP address, so it listens without being reachable.' },
+  { kicker: 'Detect', title: 'Suricata raises an alert', text: 'The sensor matches the payload and raises an alert, then ships it out of the management NIC on port 06 and the uplink to the Security Onion Manager.' },
+];
+let scenarioStep = null;
+let scenarioTimer = 0;
+let scenarioPlaying = false;
 let lab;
 const diagram = createDiagram($('#diagram'), ports, choose, formatAddress);
 
@@ -90,18 +99,29 @@ function syncFlow() {
 }
 
 function updateHint() {
-  if (selected) {
-    hint.textContent = 'Port ' + selected.number + ' · ' + selected.name + ' · ' + formatAddress(selected);
+  const box = hint.parentElement;
+  let state = 'idle';
+  box.style.removeProperty('--tone');
+  if (scenarioStep != null) {
+    state = 'attack';
+    hint.textContent = 'Simulated attack · step ' + (scenarioStep + 1) + ' of ' + scenarioSteps.length;
+  } else if (selected) {
+    state = 'port';
+    box.style.setProperty('--tone', selected.color);
+    hint.textContent = 'Port ' + String(selected.number).padStart(2, '0') + ' · ' + selected.name + ' · ' + formatAddress(selected);
   } else if (traffic.getAttribute('aria-pressed') === 'true') {
-    hint.textContent = 'Simulated flow · Port 5 → Port 4, with a copy to Port 7';
+    state = 'flow';
+    hint.textContent = 'Port 05 → 04, copied to 07';
   } else if (mode3D.disabled) {
-    hint.textContent = '3D unavailable · Select a device or port in 2D';
+    hint.textContent = '3D unavailable · use the 2D view';
   } else {
-    hint.textContent = mode === '3d' ? 'Drag to rotate · Select a device or cable' : 'Select a device or numbered port to trace its cable';
+    hint.textContent = mode === '3d' ? 'Drag to rotate · click a device or cable' : 'Click a device or port to trace its cable';
   }
+  box.dataset.state = state;
 }
 
 function showView(view) {
+  if (view === '3d' && scenarioStep != null) stopScenario();
   mode = view;
   const is3D = view === '3d';
   $('.stage').dataset.mode = view;
@@ -116,6 +136,7 @@ function showView(view) {
 }
 
 function choose(port) {
+  if (scenarioStep != null) stopScenario();
   if (port && traffic.getAttribute('aria-pressed') === 'true') setTraffic(false);
   selected = port;
   for (const item of ports) item.button.setAttribute('aria-pressed', item === port);
@@ -210,9 +231,69 @@ function enableControls(view) {
 mode2D.onclick = () => { if (mode !== '2d') showView('2d'); };
 mode3D.onclick = () => { if (mode !== '3d') showView('3d'); };
 traffic.onclick = () => {
+  if (scenarioStep != null) stopScenario();
   setTraffic(traffic.getAttribute('aria-pressed') !== 'true');
   choose(null);
 };
+
+// ---------- attack scenario (2D) ----------
+const scenarioPanel = $('#scenario');
+const scenarioButton = $('#scenario-btn');
+const playIcon = '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
+const pauseIcon = '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>';
+const stepButtons = scenarioSteps.map((step, index) => {
+  const button = element('button', String(index + 1).padStart(2, '0'));
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Step ' + (index + 1) + ': ' + step.kicker);
+  button.onclick = () => { scenarioPlaying = false; goToStep(index); };
+  $('#sc-steps').append(button);
+  return button;
+});
+
+function goToStep(index) {
+  scenarioStep = index;
+  const step = scenarioSteps[index];
+  $('#sc-kicker').textContent = 'Step ' + (index + 1) + ' / ' + scenarioSteps.length + ' · ' + step.kicker;
+  $('#sc-title').textContent = step.title;
+  $('#sc-text').textContent = step.text;
+  stepButtons.forEach((button, i) => {
+    button.classList.toggle('done', i < index);
+    if (i === index) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+  });
+  diagram.scenario(index);
+  updateHint();
+  clearTimeout(scenarioTimer);
+  const play = $('#sc-play');
+  play.innerHTML = scenarioPlaying ? pauseIcon : playIcon;
+  play.setAttribute('aria-label', scenarioPlaying ? 'Pause' : 'Play');
+  if (scenarioPlaying) scenarioTimer = setTimeout(() => goToStep((index + 1) % scenarioSteps.length), index === scenarioSteps.length - 1 ? 6500 : 4600);
+}
+
+function startScenario() {
+  choose(null);
+  setTraffic(false);
+  if (mode !== '2d') showView('2d');
+  scenarioPanel.hidden = false;
+  scenarioButton.setAttribute('aria-pressed', 'true');
+  scenarioPlaying = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  goToStep(0);
+}
+
+function stopScenario() {
+  clearTimeout(scenarioTimer);
+  scenarioStep = null;
+  scenarioPlaying = false;
+  scenarioPanel.hidden = true;
+  scenarioButton.setAttribute('aria-pressed', 'false');
+  diagram.scenario(null);
+  updateHint();
+}
+
+scenarioButton.onclick = () => (scenarioStep == null ? startScenario() : stopScenario());
+$('#sc-prev').onclick = () => { scenarioPlaying = false; goToStep((scenarioStep + scenarioSteps.length - 1) % scenarioSteps.length); };
+$('#sc-next').onclick = () => { scenarioPlaying = false; goToStep((scenarioStep + 1) % scenarioSteps.length); };
+$('#sc-play').onclick = () => { scenarioPlaying = !scenarioPlaying; goToStep(scenarioStep); };
+$('#sc-close').onclick = stopScenario;
 
 try {
   const { createLab } = await import('./scene.js');

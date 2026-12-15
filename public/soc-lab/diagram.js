@@ -1,113 +1,255 @@
+// 2D topology: router + off-kit Security Onion on top, an 8-port switch faceplate in the middle,
+// the two Pis and the dual-NIC sensor below. Coordinates are in a 600 × 400 space; HTML parts are
+// placed by percentage so they stay crisp, the SVG wires stretch with the container.
 const width = 600;
-const height = 350;
+const height = 400;
 const svgNS = 'http://www.w3.org/2000/svg';
-const connectionLayout = new Map([
-  [2, { d: 'M300 84 V151', x: 300, y: 115 }],
-  [4, { d: 'M110 196 V282', x: 110, y: 237 }],
-  [5, { d: 'M300 196 V282', x: 300, y: 237 }],
-  [6, { d: 'M452 196 V282', x: 452, y: 237 }],
-  [7, { d: 'M528 196 V282', x: 528, y: 237 }],
-]);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+const socketX = n => 250 + (n - 1) * 42; // switch ports 1–8 across the faceplate
+const socketTop = 180;
+const socketBottom = 212;
+
+const wires = {
+  2: { d: `M${socketX(2)} 104 V${socketTop}` }, // router → switch
+  4: { d: `M${socketX(4)} ${socketBottom} C${socketX(4)} 270 110 254 110 306` },
+  5: { d: `M${socketX(5)} ${socketBottom} C${socketX(5)} 270 300 254 300 306` },
+  6: { d: `M${socketX(6)} ${socketBottom} C${socketX(6)} 262 462 262 462 306` },
+  7: { d: `M${socketX(7)} ${socketBottom} C${socketX(7)} 262 536 262 536 306` },
+};
+const extras = {
+  internet: `M${socketX(2)} 36 V52`,
+  offkit: `M${socketX(2) + 87} 78 H458`,
+  span4: `M${socketX(4)} ${socketTop - 2} C${socketX(4)} 152 ${socketX(7)} 152 ${socketX(7)} ${socketTop - 2}`,
+  span5: `M${socketX(5)} ${socketTop - 2} C${socketX(5)} 160 ${socketX(7)} 160 ${socketX(7)} ${socketTop - 2}`,
+  backplane: `M${socketX(6)} ${socketBottom - 4} C${socketX(6)} 196 ${socketX(2)} 196 ${socketX(2)} ${socketTop + 4}`,
+};
 
 function svgElement(tag, attributes) {
   const node = document.createElementNS(svgNS, tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
   return node;
 }
-
+function html(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
 function place(node, x, y) {
   node.style.left = (x / width * 100) + '%';
   node.style.top = (y / height * 100) + '%';
 }
 
 export function createDiagram(container, ports, choose, formatAddress) {
+  const byNumber = new Map(ports.map(port => [port.number, port]));
   const svg = svgElement('svg', {
     class: 'diagram-wires', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none', 'aria-hidden': 'true',
   });
   container.append(svg);
-
-  const connections = ports.map(port => {
-    const layout = connectionLayout.get(port.number);
-    const group = svgElement('g', { class: 'diagram-link' });
-    group.style.setProperty('--tone', port.color);
-    const wire = svgElement('path', { class: 'diagram-wire', d: layout.d, 'vector-effect': 'non-scaling-stroke' });
-    if (port.number === 7) wire.classList.add('diagram-mirror');
-    const hit = svgElement('path', { class: 'diagram-hit', d: layout.d, 'vector-effect': 'non-scaling-stroke' });
-    group.append(wire, hit);
-    svg.append(group);
-    const button = document.createElement('button');
-    button.className = 'diagram-port';
-    button.textContent = String(port.number).padStart(2, '0');
-    button.setAttribute('aria-label', 'Port ' + port.number + ' · ' + port.name);
-    button.style.setProperty('--tone', port.color);
-    place(button, layout.x, layout.y);
-    button.onclick = hit.onclick = () => choose(port);
-    container.append(button);
-    const pulse = port.number === 4 || port.number === 5 || port.number === 7
-      ? svgElement('circle', { class: 'diagram-pulse', r: 5, fill: port.color })
-      : null;
-    return { port, group, wire, button, pulse };
+  // drawn above the switch box: SPAN copies and the invisible backplane packets ride on
+  const overlay = svgElement('svg', {
+    class: 'diagram-wires diagram-overlay', viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: 'none', 'aria-hidden': 'true',
   });
-  for (const { pulse } of connections) if (pulse) svg.append(pulse);
 
-  let selected = null;
+  // context wires (not selectable): internet uplink, route to the off-kit grid, SPAN copies inside the switch
+  const paths = {};
+  for (const [id, d] of Object.entries(extras)) {
+    const inside = id.startsWith('span') || id === 'backplane';
+    const cls = id.startsWith('span') ? 'diagram-span' : id === 'backplane' ? 'diagram-ghost' : 'diagram-context diagram-' + id + '-path';
+    paths[id] = svgElement('path', { class: cls, d, 'vector-effect': 'non-scaling-stroke' });
+    (inside ? overlay : svg).append(paths[id]);
+  }
+
+  // decorative frames: off-kit Security Onion and the reserved laptop pool
+  const offkit = html('div', 'diagram-offkit');
+  const offkitLabel = html('span', 'offkit-label');
+  offkitLabel.append(html('span', 'lg', 'Security Onion · '), 'off-kit');
+  offkit.append(offkitLabel);
+  const manager = html('span', 'offkit-node', null);
+  manager.append(html('strong', null, 'Manager'), html('small', null, '.2'));
+  const searcher = html('span', 'offkit-node', null);
+  searcher.append(html('strong', null, 'Searcher'), html('small', null, '.3'));
+  offkit.append(manager, searcher);
+  container.append(offkit);
+
+  const laptops = html('div', 'diagram-laptops');
+  laptops.append(html('strong', null, 'Laptops'), html('small', null, '.7+ · ports 03, 08'));
+  place(laptops, 100, 78);
+  container.append(laptops);
+
+  const internet = html('div', 'diagram-internet');
+  internet.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="./step-icons.svg#globe"/></svg>Internet';
+  place(internet, socketX(2), 24);
+  container.append(internet);
+
+  // nodes
   const nodes = [
-    ['router', 'Internet router', 'Gateway', 300, 52],
-    ['switch', 'Managed switch', 'VLAN 10 · 8 ports', 300, 175],
-    ['victim', 'Victim Pi', 'Raspberry Pi', 110, 306],
-    ['attacker', 'Attacker Pi', 'Raspberry Pi', 300, 306],
-    ['sensor', 'Sensor', 'Dual NIC', 490, 306],
+    ['router', 'Internet router', 'Gateway · ' + formatAddress(byNumber.get(2)), socketX(2), 78],
+    ['switch', 'Managed switch', 'VLAN 10 · 8 ports', 300, 192],
+    ['victim', 'Victim Pi', 'DVWA · ' + formatAddress(byNumber.get(4)), 110, 340],
+    ['attacker', 'Attacker Pi', 'Raspberry Pi · ' + formatAddress(byNumber.get(5)), 300, 340],
+    ['sensor', 'Sensor', 'mgmt .4 · monitor no IP', 499, 340],
   ].map(([id, title, info, x, y]) => {
-    const button = document.createElement('button');
+    const button = html('button', 'diagram-node diagram-' + id);
+    button.type = 'button';
     const links = ports.filter(port => port.device === id);
-    const label = document.createElement('strong');
-    const subtitle = document.createElement('small');
-    label.textContent = title;
-    subtitle.textContent = id === 'router' ? formatAddress(links[0]) : info;
-    button.className = 'diagram-node diagram-' + id;
-    button.append(label, subtitle);
+    button.append(html('strong', null, title), html('small', null, info));
     button.onclick = () => choose(links.find(port => port !== selected) ?? links[0] ?? null);
     place(button, x, y);
     container.append(button);
     return { id, links, button };
   });
+  const nodeById = new Map(nodes.map(node => [node.id, node]));
+
+  // selectable wires, one per patched port
+  const connections = ports.map(port => {
+    const group = svgElement('g', { class: 'diagram-link' });
+    group.style.setProperty('--tone', port.color);
+    const wire = svgElement('path', { class: 'diagram-wire', d: wires[port.number].d, 'vector-effect': 'non-scaling-stroke' });
+    if (port.number === 7) wire.classList.add('diagram-mirror');
+    const hit = svgElement('path', { class: 'diagram-hit', d: wires[port.number].d, 'vector-effect': 'non-scaling-stroke' });
+    hit.onclick = () => choose(port);
+    group.append(wire, hit);
+    svg.append(group);
+    paths[port.number] = wire;
+    return { port, group, wire };
+  });
+
+  container.append(overlay);
+
+  // faceplate: eight sockets, patched ones are buttons
+  const sockets = new Map();
+  for (let n = 1; n <= 8; n++) {
+    const port = byNumber.get(n);
+    const socket = html(port ? 'button' : 'span', 'diagram-port' + (port ? '' : ' is-idle'), String(n).padStart(2, '0'));
+    place(socket, socketX(n), (socketTop + socketBottom) / 2);
+    if (port) {
+      socket.type = 'button';
+      socket.style.setProperty('--tone', port.color);
+      socket.setAttribute('aria-label', 'Port ' + n + ' · ' + port.name);
+      socket.onclick = () => choose(port);
+    } else {
+      socket.setAttribute('aria-hidden', 'true');
+      socket.title = n === 1 ? 'Port 1 · unused' : 'Port ' + n + ' · reserved for laptops';
+      if (n !== 1) socket.classList.add('is-reserved');
+    }
+    container.append(socket);
+    sockets.set(n, socket);
+  }
+
+  // simulated alert, shown in the last scenario step
+  const alert = html('div', 'diagram-alert');
+  alert.setAttribute('role', 'status');
+  alert.innerHTML = '<span class="alert-kicker"><i></i>Suricata alert · simulated</span>'
+    + '<strong>ET WEB_SERVER Possible SQL Injection Attempt UNION SELECT</strong>'
+    + '<span class="alert-meta">192.168.10.5 → 192.168.10.6:80</span>'
+    + '<span class="alert-tags"><em>web-application-attack</em><em>Severity 1</em></span>';
+  container.append(alert);
+
+  // ---------- packet engine: dots travel along chains of path segments ----------
+  let routes = [];
+  let frame = 0;
+  let start = 0;
+  const segment = (id, reverse = false) => ({ path: paths[id], reverse });
+  function setRoutes(next) {
+    for (const route of routes) route.dot.remove();
+    cancelAnimationFrame(frame);
+    routes = [];
+    if (reduced.matches) return;
+    routes = next.map(({ segments, color, duration = 2400, delay = 0 }) => {
+      const dot = html('span', 'diagram-pulse');
+      dot.style.setProperty('--tone', color);
+      container.append(dot);
+      const lengths = segments.map(({ path }) => path.getTotalLength());
+      return { segments, lengths, total: lengths.reduce((a, b) => a + b, 0), duration, delay, dot };
+    });
+    if (!routes.length) return;
+    start = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+  function tick(now) {
+    for (const route of routes) {
+      const t = ((now - start - route.delay) % route.duration + route.duration) % route.duration / route.duration;
+      let distance = t * route.total;
+      let index = 0;
+      while (index < route.segments.length - 1 && distance > route.lengths[index]) distance -= route.lengths[index++];
+      const { path, reverse } = route.segments[index];
+      const along = reverse ? route.lengths[index] - distance : distance;
+      const { x, y } = path.getPointAtLength(Math.max(0, along));
+      place(route.dot, x, y);
+      route.dot.style.opacity = t < .04 || t > .96 ? 0 : 1;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  // ---------- state ----------
+  let selected = null;
+  function focus(numbers, lit) {
+    for (const { port, group } of connections) {
+      group.classList.toggle('is-selected', !!numbers && numbers.includes(port.number));
+      group.classList.toggle('is-muted', !!numbers && !numbers.includes(port.number));
+    }
+    for (const [n, socket] of sockets) socket.classList.toggle('is-muted', !!numbers && !numbers.includes(n));
+    for (const { id, button } of nodes) button.classList.toggle('is-lit', !!lit && lit.includes(id));
+  }
 
   function highlight(port) {
     selected = port;
-    for (const { port: link, button, group } of connections) {
-      button.setAttribute('aria-pressed', link === port);
-      group.classList.toggle('is-selected', link === port);
-      group.classList.toggle('is-muted', !!port && link !== port);
-    }
+    for (const [n, socket] of sockets) if (byNumber.has(n)) socket.setAttribute('aria-pressed', byNumber.get(n) === port);
     for (const { id, links, button } of nodes) {
       button.setAttribute('aria-pressed', id === (port?.device ?? 'switch'));
       button.style.setProperty('--tone', (id === port?.device ? port.color : links[0]?.color) ?? '#9fb0aa');
     }
+    focus(port ? [port.number] : null);
+    container.classList.toggle('show-span', port?.number === 7);
+    container.classList.toggle('show-offkit', port?.number === 6 || port?.number === 2);
   }
 
-  let frame;
   function flow(play) {
-    cancelAnimationFrame(frame);
     container.classList.toggle('is-playing', play);
-    if (!play || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const start = performance.now();
-    function animate(now) {
-      const phase = ((now - start) % 3000) / 1500;
-      for (const { port, wire, pulse } of connections) {
-        if (!pulse) continue;
-        const progress = port.number === 5 ? 1 - phase : phase - 1;
-        const visible = progress >= 0 && progress <= 1;
-        pulse.style.visibility = visible ? 'visible' : 'hidden';
-        if (visible) {
-          const { x, y } = wire.getPointAtLength(wire.getTotalLength() * progress);
-          pulse.setAttribute('cx', x);
-          pulse.setAttribute('cy', y);
-        }
-      }
-      frame = requestAnimationFrame(animate);
-    }
-    frame = requestAnimationFrame(animate);
+    container.classList.toggle('show-span', play || selected?.number === 7);
+    setRoutes(play ? [
+      { segments: [segment(5, true), segment(4)], color: '#ffad69' },
+      { segments: [segment(5, true), segment('span5'), segment(7)], color: '#54ed88', delay: 300 },
+      { segments: [segment(4, true), segment('span4'), segment(7)], color: '#64c4ff', delay: 1500 },
+    ] : []);
   }
 
-  return { highlight, flow };
+  const steps = [
+    () => { focus([4, 5], ['attacker', 'victim']); setRoutes([{ segments: [segment(5, true), segment(4)], color: '#ffad69', duration: 1600 }]); },
+    () => {
+      focus([4, 5], ['attacker', 'victim']);
+      container.classList.add('victim-hit');
+      setRoutes([{ segments: [segment(5, true), segment(4)], color: '#ff5f6d', duration: 1400 }, { segments: [segment(5, true), segment(4)], color: '#ff5f6d', duration: 1400, delay: 700 }]);
+    },
+    () => {
+      focus([4, 5, 7], ['sensor']);
+      container.classList.add('show-span');
+      setRoutes([
+        { segments: [segment(5, true), segment('span5'), segment(7)], color: '#54ed88' },
+        { segments: [segment(4, true), segment('span4'), segment(7)], color: '#54ed88', delay: 1200 },
+      ]);
+    },
+    () => {
+      focus([6, 2], ['sensor', 'router']);
+      container.classList.add('show-offkit', 'show-alert');
+      setRoutes([{ segments: [segment(6, true), segment('backplane'), segment(2, true), segment('offkit')], color: '#bb9aff', duration: 2600 }]);
+    },
+  ];
+
+  function scenario(step) {
+    container.classList.remove('victim-hit', 'show-span', 'show-offkit', 'show-alert', 'is-playing');
+    container.classList.toggle('in-scenario', step != null);
+    if (step == null) {
+      setRoutes([]);
+      highlight(selected);
+      return;
+    }
+    for (const { button } of nodes) button.setAttribute('aria-pressed', 'false');
+    for (const [n, socket] of sockets) if (byNumber.has(n)) socket.setAttribute('aria-pressed', 'false');
+    steps[step]();
+  }
+
+  return { highlight, flow, scenario, nodes: nodeById };
 }
