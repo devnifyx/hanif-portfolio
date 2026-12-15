@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, CodeXml, FolderGit2, Layers, Wrench } from 'lucide-react';
 import { projects, skillDomains } from './data';
 import { CountUp, SectionHead, icons, useReveal } from './ui';
@@ -8,10 +8,24 @@ const totalSkills = new Set(skillDomains.flatMap(d => d.tools.map(t => t.name)))
 
 export function Skills() {
   const ref = useReveal<HTMLElement>();
+  const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const d = skillDomains[active];
   const Icon = icons[d.icon];
-  const step = (n: number) => setActive((active + n + skillDomains.length) % skillDomains.length);
+  const step = (n: number) => setActive(current => (current + n + skillDomains.length) % skillDomains.length);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || track.scrollWidth <= track.clientWidth) return;
+
+    const selected = track.children[active];
+    const tabBounds = selected.getBoundingClientRect();
+    const trackBounds = track.getBoundingClientRect();
+    const tabCenter = tabBounds.left + tabBounds.width / 2;
+    const trackCenter = trackBounds.left + trackBounds.width / 2;
+    // Scroll only the tabs so the page stays at the same vertical position.
+    track.scrollTo({ left: track.scrollLeft + tabCenter - trackCenter });
+  }, [active]);
 
   return (
     <section ref={ref} className="sec" id="skills" aria-labelledby="skills-title">
@@ -32,7 +46,7 @@ export function Skills() {
 
       <div className="domain-tabs reveal" role="tablist" aria-label="Skill domains">
         <button type="button" className="round-btn" aria-label="Previous domain" onClick={() => step(-1)}><ChevronLeft size={16} /></button>
-        <div className="domain-track">
+        <div ref={trackRef} className="domain-track">
           {skillDomains.map((s, i) => {
             const I = icons[s.icon];
             return (

@@ -603,7 +603,7 @@ html { zoom: var(--z); }
   .id-item { flex: 1 1 33%; border-bottom: 1px solid var(--line); }
   .xp-grid { grid-template-columns: 1fr 1.4fr; }
   .xp-side { grid-column: 1 / -1; }
-  .domain-track { grid-template-columns: repeat(5, minmax(120px, 1fr)); overflow-x: auto; padding: 6px; }
+  .domain-track { grid-template-columns: repeat(5, minmax(120px, 1fr)); overflow-x: auto; scroll-behavior: smooth; padding: 6px; }
   .edu-card { grid-template-columns: 1.4fr 1fr; }
   .edu-img { display: none; }
 }
