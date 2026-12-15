@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, CircleCheck, FolderGit2, Layers, Play, Tag, Trophy, Wrench } from 'lucide-react';
 import { profile, projectFilters, projects } from './data';
 import { GithubIcon, SectionHead, useReveal } from './ui';
@@ -10,6 +10,15 @@ export function Projects() {
     const wanted = new URLSearchParams(location.search).get('project');
     return projects.find(p => p.title === wanted)?.title ?? projects[0].title;
   });
+  // The terminal's "open <project>" command selects a project from outside this component.
+  useEffect(() => {
+    const pick = (e: Event) => {
+      setFilter('all');
+      setSelected((e as CustomEvent<string>).detail);
+    };
+    addEventListener('portfolio:project', pick);
+    return () => removeEventListener('portfolio:project', pick);
+  }, []);
   const visible = projects.filter(p => filter === 'all' || p.categories.includes(filter));
   const project = visible.find(p => p.title === selected) ?? visible[0];
   const index = projects.indexOf(project);

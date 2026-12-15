@@ -10,6 +10,7 @@ import { Achievements } from './Achievements';
 import { Journey, Research } from './Research';
 import { Contact, Footer } from './Contact';
 import { Robot, SocialRail } from './Robot';
+import { Terminal } from './Terminal';
 import './styles.css';
 
 function Portfolio() {
@@ -33,6 +34,7 @@ function Portfolio() {
       </main>
       <Footer />
       <Robot />
+      <Terminal />
     </>
   );
 }
