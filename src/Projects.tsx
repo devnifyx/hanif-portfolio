@@ -6,7 +6,10 @@ import { GithubIcon, SectionHead, useReveal } from './ui';
 export function Projects() {
   const ref = useReveal<HTMLElement>();
   const [filter, setFilter] = useState('all');
-  const [selected, setSelected] = useState(projects[0].title);
+  const [selected, setSelected] = useState(() => {
+    const wanted = new URLSearchParams(location.search).get('project');
+    return projects.find(p => p.title === wanted)?.title ?? projects[0].title;
+  });
   const visible = projects.filter(p => filter === 'all' || p.categories.includes(filter));
   const project = visible.find(p => p.title === selected) ?? visible[0];
   const index = projects.indexOf(project);

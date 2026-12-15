@@ -7,6 +7,10 @@ export const stations = [
     title: 'Security Operations Center',
     intro: 'SOC analysts review alerts, check the context and decide what needs attention first.',
     feed: 'Alert queue',
+    work: [
+      { kind: 'Project', title: 'Honeypot Lab', text: 'Cowrie decoy service whose telemetry feeds defensive monitoring.', href: '../?project=Honeypot%20Lab#work' },
+      { kind: 'Certificate', title: 'Google Cybersecurity Certificate', text: 'SIEM, detection and incident-handling foundations.', href: '../#achievements' },
+    ],
     records: [
       [
         'New device sign-in',
@@ -34,6 +38,10 @@ export const stations = [
     intro:
       'The intelligence team compares reports and turns confirmed findings into briefings for defenders.',
     feed: 'Intel briefings',
+    work: [
+      { kind: 'Project', title: 'LekirraX', text: 'Open-source threat data, AI-assisted classification and analyst dashboards.', href: '../?project=LekirraX#work', tour: '../lekirrax-tour.html' },
+      { kind: 'Experience', title: 'BitRanger Sdn. Bhd.', text: 'OSINT & CTI intern: leak monitoring and phishing takedowns.', href: '../#experience' },
+    ],
     records: [
       [
         'Impersonation reports',
@@ -60,6 +68,10 @@ export const stations = [
     title: 'Digital Forensics & Incident Response',
     intro: 'Responders preserve evidence, reconstruct events and track recovery after an incident.',
     feed: 'Case log',
+    work: [
+      { kind: 'Project', title: 'CTF Arena', text: '16 cryptography and digital forensics challenges for students.', href: '../?project=CTF%20Arena#work' },
+      { kind: 'Project', title: 'PHANTOM · Forensics & IR', text: 'A DFIR workstation module with full chain-of-custody records.', href: '../?project=PHANTOM#work', tour: '../phantom-tour.html' },
+    ],
     records: [
       [
         'Case 024 · Timeline',
@@ -87,6 +99,10 @@ export const stations = [
     intro:
       'Researchers compare public information, check its origin and flag claims that still need confirmation.',
     feed: 'Source review',
+    work: [
+      { kind: 'Project', title: 'BaeSpy', text: 'Modular toolkit for gathering and organising public information.', href: '../?project=BaeSpy#work' },
+      { kind: 'Experience', title: 'BitRanger Sdn. Bhd.', text: 'Impersonation checks and external attack-surface review.', href: '../#experience' },
+    ],
     records: [
       [
         'Service disruption',
@@ -113,6 +129,10 @@ export const stations = [
     title: 'Network Operations',
     intro: 'The network team tracks service health across office locations and investigates interruptions.',
     feed: 'Office links',
+    work: [
+      { kind: 'Project', title: 'PHANTOM', text: 'Pentest workbench: network intelligence, scanning and DPI modules.', href: '../?project=PHANTOM#work', tour: '../phantom-tour.html' },
+      { kind: 'Experience', title: 'Kilang Beras Seri Merbok', text: 'IT intern: day-to-day networking and server-room operations.', href: '../#experience' },
+    ],
     records: [
       ['Kuala Lumpur', '8 ms', 'The primary office link is healthy. All scheduled service checks passed.'],
       ['Penang', '21 ms', 'The branch is connected. A maintenance window is scheduled for Sunday morning.'],
@@ -142,6 +162,7 @@ const paths = {
   orbit: 'M7 16C-3 14 1 8 12 8s15 6 5 8M9 13l-2 3-4-1 M12 3v18',
   scroll: 'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4',
   select: 'M4 3l6 17 3-7 7-3Z M14 14l6 6',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
 }
 export function icon(key) {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[key] + '"/></svg>'

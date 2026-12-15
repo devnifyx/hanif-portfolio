@@ -127,6 +127,19 @@ function showRecords(station) {
   root.replaceChildren(...rows)
   updateRecord(0)
 }
+function showWork(station) {
+  $('#work').replaceChildren(
+    ...station.work.map((w) => {
+      const card = document.createElement('div')
+      card.className = 'work-card'
+      card.innerHTML =
+        '<small>' + w.kind + '</small><b>' + w.title + '</b><p>' + w.text + '</p><div class="work-links"><a href="' + w.href + '">' +
+        (w.kind === 'Project' ? 'View project' : 'View in portfolio') + icon('arrow') + '</a>' +
+        (w.tour ? '<a href="' + w.tour + '" target="_blank" rel="noopener">' + icon('play') + 'Tour</a>' : '') + '</div>'
+      return card
+    }),
+  )
+}
 function select(index) {
   const fromDetails = panel.contains(document.activeElement)
   active = index
@@ -141,6 +154,7 @@ function select(index) {
     $('#intro').textContent = station.intro
     $('#feed').textContent = station.feed.toUpperCase()
     showRecords(station)
+    showWork(station)
     panel.scrollTop = 0
     $('#station-title').focus({ preventScroll: true })
   } else if (fromDetails) tabs[0].focus({ preventScroll: true })
@@ -374,6 +388,89 @@ addEventListener('keydown', (e) => {
     schedule()
   }
 })
+
+// Simulated incidents travel between stations so the room shows how the teams hand work over.
+const incidents = [
+  {
+    name: 'Phishing link reported',
+    steps: [
+      [4, 'Unusual outbound traffic from a staff laptop'],
+      [0, 'Alert triaged · priority set to HIGH'],
+      [1, 'Domain matches a known phishing kit'],
+      [3, 'Look-alike domain registered two days ago'],
+      [2, 'Case opened · laptop isolated and imaged'],
+    ],
+    done: 'Contained · staff warned via the help desk',
+  },
+  {
+    name: 'SSH brute-force burst',
+    steps: [
+      [4, 'Spike in failed SSH logins at the edge'],
+      [0, '1,204 attempts correlated · source blocked'],
+      [1, 'Source IP listed in a botnet feed'],
+      [2, 'No successful logins · evidence archived'],
+    ],
+    done: 'Closed · firewall rule documented',
+  },
+  {
+    name: 'Credential exposure',
+    steps: [
+      [3, 'Company address seen in a public paste'],
+      [1, 'Paste traced to an old breach dataset'],
+      [0, 'Password reset forced for 3 accounts'],
+      [2, 'Sign-in history reviewed · no misuse'],
+    ],
+    done: 'Resolved · accounts secured',
+  },
+]
+const feed = $('#incident'),
+  logList = $('#inc-log')
+let incidentNo = 0,
+  timer = 0
+const wait = (ms) =>
+  new Promise((done) => {
+    const tick = () => (playing && !document.hidden ? (timer = setTimeout(done, ms)) : (timer = setTimeout(tick, 500)))
+    tick()
+  })
+function logLine(tag, text, kind = '') {
+  const li = document.createElement('li')
+  li.className = kind
+  const time = new Date().toLocaleTimeString('en-GB', { hour12: false })
+  li.innerHTML = '<time>' + time + '</time><b>' + tag + '</b><span>' + text + '</span>'
+  logList.append(li)
+  while (logList.children.length > 5) logList.firstElementChild.remove()
+}
+async function runIncidents() {
+  await wait(2500)
+  for (;;) {
+    const inc = incidents[incidentNo++ % incidents.length]
+    logList.replaceChildren()
+    $('#inc-name').textContent = inc.name
+    feed.hidden = false
+    feed.classList.remove('resolved')
+    let prev = -1
+    for (const [i, text] of inc.steps) {
+      if (prev >= 0) {
+        const travel = room.pulse(prev, i)
+        await wait(travel * 1000)
+        room.alert(prev, false)
+        markers[prev].classList.remove('alert')
+      }
+      room.alert(i, true)
+      markers[i].classList.add('alert')
+      logLine(stations[i].name.toUpperCase(), text)
+      chime(380 + i * 60)
+      schedule()
+      prev = i
+      await wait(2600)
+    }
+    room.alert(prev, false)
+    markers[prev].classList.remove('alert')
+    logLine('DONE', inc.done, 'ok')
+    feed.classList.add('resolved')
+    await wait(9000)
+  }
+}
 try {
   renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   const brandLogo = $('.brand-logo')
@@ -386,6 +483,7 @@ try {
   setPlayback(!reduced.matches)
   reduced.addEventListener('change', () => setPlayback(!reduced.matches))
   $('#loading').remove()
+  if (!reduced.matches) runIncidents()
 } catch (error) {
   $('#loading').textContent = 'The 3D view needs WebGL 2. Try a browser with hardware acceleration enabled.'
   $('#markers').hidden = true

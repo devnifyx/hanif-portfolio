@@ -38,3 +38,10 @@ function Portfolio() {
 }
 
 createRoot(document.getElementById('root')!).render(<Portfolio />);
+
+// Deep links (e.g. from the Cyber Office) point at sections that only exist after the first render.
+if (location.hash.length > 1) {
+  setTimeout(() => {
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
+  }, 120);
+}

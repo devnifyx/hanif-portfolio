@@ -431,7 +431,98 @@ function desk(parent, station, i) {
   ring(mug, 0.132, 0.164, 0, 0.074, 0.022, '#ccd9e3')
   box(g, 1.56, 1.181, 0.528, 0.42, 0.056, 0.39, dark, 0.023).rotation.y = 0.18
   box(g, 1.56, 1.215, 0.528, 0.38, 0.019, 0.35, lit, 0.009).rotation.y = 0.18
-  chair(g, color, [0.34, -0.38, -0.56, 0.43][i])
+  chair(g, color, [0.07, -0.09, -0.11, 0.08][i])
+}
+
+
+// Seated analyst: built after batching so the moving parts stay separate meshes.
+const up = new T.Vector3(0, 1, 0),
+  span = new T.Vector3()
+function limb(p, c, thick) {
+  const m = mesh(p, geo('limb', () => new RoundedBoxGeometry(1, 1, 1, 1, 0.3)), c, 0, 0, 0)
+  m.userData.thick = thick
+  return m
+}
+function setLimb(m, a, b) {
+  span.subVectors(b, a)
+  m.position.copy(a).addScaledVector(span, 0.5)
+  m.scale.set(m.userData.thick, span.length() + m.userData.thick * 0.6, m.userData.thick)
+  m.quaternion.setFromUnitVectors(up, span.normalize())
+}
+function analyst(parent, station, i) {
+  const { x, z, color } = station,
+    lit = '!' + color
+  const skin = ['#c99a76', '#a8754f', '#e0b48f', '#8d5f3f'][i]
+  const top = ['#1d2529', '#22302a', '#262a33', '#1f2628'][i]
+  const hair = ['#17110e', '#2b1d14', '#0f0d0c', '#3a2a1e'][i]
+  const legs = '#161c20'
+  const g = group(parent, x - 0.1, 0, z + 1.05)
+  box(g, 0, 0.86, 0.06, 0.5, 0.16, 0.34, legs, 0.06)
+  for (const s of [-1, 1]) {
+    box(g, s * 0.13, 0.86, -0.2, 0.17, 0.15, 0.5, legs, 0.06)
+    box(g, s * 0.13, 0.46, -0.44, 0.15, 0.78, 0.15, legs, 0.06)
+    box(g, s * 0.13, 0.05, -0.52, 0.16, 0.09, 0.28, '#0b0f12', 0.035)
+  }
+  const body = group(g, 0, 0.92, 0.1)
+  body.rotation.x = -0.12
+  box(body, 0, 0.3, 0, 0.52, 0.6, 0.3, top, 0.11)
+  box(body, 0, 0.55, 0, 0.58, 0.14, 0.32, top, 0.07)
+  box(body, 0, 0.32, 0.153, 0.05, 0.42, 0.012, lit)
+  box(body, 0, 0.6, 0.12, 0.3, 0.1, 0.12, top, 0.05)
+  cyl(body, 0, 0.67, 0, 0.075, 0.12, skin, 1, 12)
+  const head = group(body, 0, 0.84, -0.01)
+  box(head, 0, 0, 0, 0.27, 0.31, 0.29, skin, 0.11)
+  box(head, 0, 0.1, 0.035, 0.29, 0.16, 0.27, hair, 0.08)
+  box(head, 0, -0.01, 0.12, 0.27, 0.2, 0.06, hair, 0.04)
+  box(head, 0, 0.18, 0, 0.32, 0.035, 0.06, dark, 0.015)
+  for (const s of [-1, 1]) {
+    box(head, s * 0.16, -0.01, 0, 0.05, 0.13, 0.13, dark, 0.02)
+    box(head, s * 0.187, -0.01, 0, 0.008, 0.05, 0.05, lit)
+  }
+  const arms = [-1, 1].map((s) => ({
+    s,
+    upper: limb(g, top, 0.13),
+    fore: limb(g, top, 0.11),
+    hand: box(g, 0, 0, 0, 0.09, 0.05, 0.12, skin, 0.02),
+    shoulder: new T.Vector3(s * 0.3, 1.44, 0.04),
+    elbow: new T.Vector3(),
+    wrist: new T.Vector3(),
+  }))
+  let tempo = 1
+  return (t, level) => {
+    tempo += ((level > 0.5 ? 2.2 : 1) - tempo) * 0.05
+    const burst = level > 0.5 ? 1 : Math.max(0, Math.sin(t * 0.45 + i * 1.7) + 0.35)
+    head.rotation.y = level > 0.5 ? Math.sin(t * 1.3) * 0.08 : Math.sin(t * 0.33 + i * 2) * 0.36
+    head.rotation.x = 0.1 + Math.sin(t * 0.21 + i) * 0.05
+    body.rotation.x = -0.12 - level * 0.08 + Math.sin(t * 0.9 + i) * 0.012
+    for (const a of arms) {
+      const tap = Math.max(0, Math.sin(t * 13 * tempo + i + (a.s > 0 ? 1.6 : 0))) * 0.032 * burst
+      a.wrist.set(a.s * 0.15, 1.29 + tap, -0.6)
+      a.elbow.set(a.s * 0.31, 1.15, -0.2)
+      setLimb(a.upper, a.shoulder, a.elbow)
+      setLimb(a.fore, a.elbow, a.wrist)
+      a.hand.position.set(a.s * 0.14, 1.27 + tap, -0.68)
+    }
+  }
+}
+
+// Floor route between two stations, kept to the aisle so packets never cross a desk.
+const aisle = 0.2
+function anchor(s, i) {
+  if (i === 4) return new T.Vector3(4.55, 0.06, 0.6)
+  return new T.Vector3(s.x, 0.06, s.z < 0 ? -0.3 : 0.8)
+}
+function route(a, b) {
+  const pts = [a, new T.Vector3(a.x, 0.06, aisle), new T.Vector3(b.x, 0.06, aisle), b]
+  return pts.filter((p, k) => k === 0 || p.distanceTo(pts[k - 1]) > 0.01)
+}
+function along(pts, d, out) {
+  for (let k = 1; k < pts.length; k++) {
+    const len = pts[k].distanceTo(pts[k - 1])
+    if (d <= len) return out.lerpVectors(pts[k - 1], pts[k], d / len)
+    d -= len
+  }
+  return out.copy(pts[pts.length - 1])
 }
 
 function hologram(p, x, z) {
@@ -533,10 +624,97 @@ export function build(stations, brandLogo) {
   })
   ;[back, left, platform].forEach(batch)
   const globe = hologram(scene, stations[4].x, stations[4].z)
+  const crew = desks.map((obj, i) => analyst(obj, stations[i], i))
+
+  const alertColor = '#ff5a52'
+  const anchors = stations.map(anchor)
+  const ringGeo = new T.RingGeometry(0.92, 1, 56)
+  const alerts = stations.map((s, i) => {
+    const floorGlow = glow(scene, s.x, 0.03, i === 4 ? s.z : s.z + 0.15, i === 4 ? 5 : 6.6, i === 4 ? 5 : 3.8, alertColor, 0, true)
+    const rings = [0, 1].map(() => {
+      const r = mesh(
+        scene,
+        ringGeo,
+        new T.MeshBasicMaterial({ color: alertColor, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }),
+        anchors[i].x,
+        0.05,
+        anchors[i].z,
+      )
+      r.rotation.x = -pi / 2
+      return r
+    })
+    const aura = add(
+      scene,
+      new T.Sprite(new T.SpriteMaterial({ map: halo, color: alertColor, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })),
+      s.x,
+      i === 4 ? 2.2 : 1.9,
+      i === 4 ? s.z : s.z - 0.25,
+    )
+    aura.scale.set(i === 4 ? 4.6 : 6, i === 4 ? 4.6 : 3.2, 1)
+    return { floorGlow, rings, aura, level: 0, target: 0 }
+  })
+
+  const packets = []
+  const sprite = (color) =>
+    new T.Sprite(new T.SpriteMaterial({ map: halo, color, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }))
+  function pulse(from, to, color = alertColor) {
+    const pts = route(anchors[from], anchors[to])
+    let length = 0
+    for (let k = 1; k < pts.length; k++) length += pts[k].distanceTo(pts[k - 1])
+    const trail = Array.from({ length: 9 }, (_, k) => {
+      const sp = add(scene, sprite(k ? color : '#ffffff'), 0, 0, 0)
+      const size = (k ? 0.62 : 0.5) * (1 - k * 0.075)
+      sp.scale.set(size, size, 1)
+      return sp
+    })
+    const line = new T.Line(
+      new T.BufferGeometry().setFromPoints(pts.map((p) => p.clone().setY(0.035))),
+      new T.LineBasicMaterial({ color, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }),
+    )
+    scene.add(line)
+    packets.push({ pts, length, trail, line, d: 0, life: 0 })
+    return length / 4.2
+  }
+  function alert(i, on) {
+    alerts[i].target = on ? 1 : 0
+  }
+  const probe = new T.Vector3()
+
   scene.userData.time = 0
   function animate(dt) {
     const t = (scene.userData.time += dt)
     globe.rotation.y = t * 0.21
+    crew.forEach((move, i) => move(t, alerts[i].level))
+    alerts.forEach((a, i) => {
+      a.level += (a.target - a.level) * Math.min(1, dt * 4)
+      const beat = 0.5 + Math.sin(t * 6) * 0.5
+      a.floorGlow.material.opacity = a.level * (0.55 + beat * 0.3)
+      a.aura.material.opacity = Math.min(1, a.level * (0.62 + beat * 0.38))
+      a.rings.forEach((r, k) => {
+        const phase = (t * 0.8 + k * 0.5) % 1
+        r.scale.setScalar(0.4 + phase * (i === 4 ? 2.4 : 1.9))
+        r.material.opacity = a.level * (1 - phase) * 0.85
+      })
+    })
+    for (let k = packets.length - 1; k >= 0; k--) {
+      const p = packets[k]
+      p.d += dt * 4.2
+      p.life += dt
+      const done = p.d > p.length + 1.2
+      p.line.material.opacity = Math.min(0.55, p.life * 2) * (done ? 0 : p.d > p.length ? 1 - (p.d - p.length) / 1.2 : 1)
+      p.trail.forEach((sp, j) => {
+        const d = p.d - j * 0.11
+        along(p.pts, Math.max(0, Math.min(p.length, d)), probe)
+        sp.position.set(probe.x, 0.16, probe.z)
+        sp.material.opacity = d < 0 || d > p.length ? 0 : (1 - j / 9) * 0.95
+      })
+      if (done) {
+        p.trail.forEach((sp) => sp.removeFromParent())
+        p.line.removeFromParent()
+        p.line.geometry.dispose()
+        packets.splice(k, 1)
+      }
+    }
     desks.forEach((desk, i) => {
       desk.userData.rotors.forEach((rotor, j) => (rotor.rotation.z = t * (5 + i * 0.4 + j * 0.28)))
     })
@@ -545,5 +723,5 @@ export function build(stations, brandLogo) {
       light.color.set(softGreen).multiplyScalar(0.06 + Math.pow((1 + wave) / 2, 2))
     })
   }
-  return { scene, back, left, animate, desks }
+  return { scene, back, left, animate, desks, pulse, alert }
 }
