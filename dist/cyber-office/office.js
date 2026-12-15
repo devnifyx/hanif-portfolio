@@ -15,7 +15,8 @@ const clamp = T.MathUtils.clamp
 const home = { yaw: 0.55, pitch: 0.52, scale: 1, x: 0, y: 1.71, z: 0, dx: 0, dy: 0 }
 const target = { ...home },
   view = { ...home }
-let adjusted = false,
+let glide = null,
+  adjusted = false,
   active = -1,
   renderer,
   room,
@@ -43,6 +44,15 @@ const markers = stations.map((s, i) => {
   $('#markers').append(button)
   return button
 })
+const pill = document.createElement('span')
+pill.className = 'nav-pill'
+pill.ariaHidden = 'true'
+nav.append(pill)
+function movePill() {
+  const on = tabs.find((b) => b.getAttribute('aria-pressed') === 'true')
+  if (!on) return
+  pill.style.cssText = `left:${on.offsetLeft}px;top:${on.offsetTop}px;width:${on.offsetWidth}px;height:${on.offsetHeight}px`
+}
 const tabs = [{ name: 'Overview' }, ...stations].map((s, i) => {
   const button = document.createElement('button')
   button.innerHTML = icon(s.name) + s.name
@@ -148,6 +158,15 @@ function select(index) {
   $('#markers').hidden = !!station
   $('main').classList.toggle('focused', !!station)
   tabs.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index + 1)))
+  movePill()
+  if (station && !reduced.matches)
+    panel.animate(
+      [
+        { opacity: 0, translate: '-18px 0', filter: 'blur(3px)' },
+        { opacity: 1, translate: '0 0', filter: 'blur(0)' },
+      ],
+      { duration: 650, delay: 250, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' },
+    )
   if (station) {
     $('#number').textContent = '0' + (index + 1) + ' / ' + station.name.toUpperCase()
     $('#station-title').textContent = station.title
@@ -202,8 +221,10 @@ function resetCamera() {
     })
   target.yaw += Math.round((view.yaw - target.yaw) / (Math.PI * 2)) * Math.PI * 2
   layout()
+  glide = { from: { ...view }, start: performance.now(), dur: reduced.matches ? 0 : 1400 }
   schedule()
 }
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2)
 function resize() {
   width = canvas.clientWidth
   height = canvas.clientHeight
@@ -222,9 +243,11 @@ function resize() {
     ' to explore</span>'
   layout()
   Object.assign(view, target)
+  movePill()
   schedule()
 }
 function zoom(factor) {
+  glide = null
   target.scale = clamp(target.scale * factor, 0.62, active < 0 ? 3.8 : 2.1)
   schedule()
 }
@@ -290,8 +313,18 @@ function draw(now) {
     return
   }
   last = now
-  if (!moving || reduced.matches) Object.assign(view, target)
-  else for (const key in target) view[key] += (target[key] - view[key]) * (1 - Math.exp(-dt * 10))
+  if (!moving || reduced.matches) {
+    Object.assign(view, target)
+    glide = null
+  } else if (glide) {
+    const p = Math.min(1, (now - glide.start) / glide.dur),
+      e = ease(p)
+    for (const key in target) {
+      const from = glide.from[key] ?? target[key]
+      view[key] = from + (target[key] - from) * e
+    }
+    if (p >= 1) glide = null
+  } else for (const key in target) view[key] += (target[key] - view[key]) * (1 - Math.exp(-dt * 7))
   positionCamera()
   if (moving || needsLabels) placeLabels()
   needsLabels = moving
@@ -346,6 +379,7 @@ canvas.onpointermove = (e) => {
   dragged = true
   canvas.style.cursor = 'grabbing'
   adjusted = true
+  glide = null
   target.yaw -= (x - old.x) * 0.007
   target.pitch = clamp(target.pitch + (y - old.y) * 0.005, 0.13, 1.41)
   pointers.set(id, { x, y })
@@ -379,6 +413,7 @@ addEventListener('keydown', (e) => {
   else if (key.startsWith('Arrow')) {
     e.preventDefault()
     adjusted = true
+    glide = null
     target.yaw += key === 'ArrowLeft' ? -0.13 : key === 'ArrowRight' ? 0.13 : 0
     target.pitch = clamp(
       target.pitch + (key === 'ArrowUp' ? 0.1 : key === 'ArrowDown' ? -0.1 : 0),
