@@ -7,7 +7,7 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/muhammad-hanif04/',
   linkedinLabel: 'linkedin.com/in/muhammad-hanif04',
   email: 'mhanifnzm168@gmail.com',
-  resume: 'https://www.mhanif.my/Resume.pdf',
+  resume: '/Resume-Hanif.pdf',
 };
 
 export const openTo = [
