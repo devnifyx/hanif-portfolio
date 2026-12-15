@@ -654,7 +654,10 @@ html { zoom: var(--z); }
   .xp-pipe { grid-template-columns: 1fr; }
   .log-steps { grid-template-columns: 1fr 1fr; row-gap: 20px; }
   .log-steps::before { display: none; }
-  .tool-grid, .domain-cols { grid-template-columns: 1fr; }
+  .domain-cols { grid-template-columns: 1fr; }
+  .tool-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tool-grid li { max-width: 100%; gap: 6px; padding: 5px 8px; border-radius: 999px; line-height: 1.35; overflow-wrap: anywhere; }
+  .tool-grid .tool-logo { flex: 0 0 20px; width: 20px; height: 20px; }
   .stack-stats { flex-wrap: wrap; }
   .deck-stats { grid-template-columns: 1fr; }
   .deck-stats > div { border-right: 0; border-bottom: 1px solid var(--line); }
