@@ -58,7 +58,7 @@
           <span class="hud tl" aria-hidden="true"></span><span class="hud tr" aria-hidden="true"></span>
           <span class="hud bl" aria-hidden="true"></span><span class="hud br" aria-hidden="true"></span>
           <img id="fallback" src="./overview.webp" alt="Internet router connected to switch port 2 and an admin laptop on port 3. Switch ports 4 through 7 lead to two Raspberry Pis and both interfaces on the mini PC.">
-          <canvas id="model" aria-label="Rotate the lab with the arrow keys. Use plus and minus to zoom." tabindex="0" hidden></canvas>
+          <canvas id="model" aria-label="Rotate the lab with the arrow keys. Hold Shift with the arrow keys to move across the board. Use plus and minus to zoom." tabindex="0" hidden></canvas>
           <div id="labels" hidden></div>
           <div id="diagram" role="group" aria-label="2D network topology" hidden></div>
         </div>
@@ -85,6 +85,7 @@
           <div class="views">
             <button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#minus"/></svg></button>
             <button id="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#plus"/></svg></button>
+            <button id="pan" aria-label="Move the view" title="Move the view (or right-drag, or hold Shift and drag)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#move"/></svg></button>
             <button id="top" aria-label="Top view" title="Top view" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 12v9"/></svg></button>
             <button id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#rotate-ccw"/></svg></button>
           </div>

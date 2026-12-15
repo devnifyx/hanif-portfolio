@@ -43,6 +43,10 @@ export function createLab(canvas, labels, ports, choose, ui) {
   const origin = new T.Vector3(.4, .56, -.94); // centre of the board
   const startAngle = 0;
   const startElevation = .88;
+  const pan = new T.Vector3(); // how far the camera has been moved across the board
+  const panLimit = { x: 9, z: 6.5 };
+  const target = new T.Vector3();
+  let panMode = false;
   let angle = startAngle, elevation = startElevation, width = 1, height = 1;
   let playing = false, frame = 0, startTime = 0;
 
@@ -58,8 +62,9 @@ export function createLab(canvas, labels, ports, choose, ui) {
     camera.top = height * scale / 2;
     camera.bottom = -camera.top;
     const radius = 20 * Math.cos(elevation);
-    camera.position.set(radius * Math.sin(angle), 20 * Math.sin(elevation), radius * Math.cos(angle)).add(origin);
-    camera.lookAt(origin);
+    target.copy(origin).add(pan);
+    camera.position.set(radius * Math.sin(angle), 20 * Math.sin(elevation), radius * Math.cos(angle)).add(target);
+    camera.lookAt(target);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     const occupied = [];
@@ -80,7 +85,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
       button.style.left = left + 'px';
       button.style.top = top + 'px';
     }
-    ui.view(camera.zoom, overhead);
+    ui.view(camera.zoom, overhead, pan.lengthSq() > .0001);
     render();
   }
 
@@ -225,7 +230,20 @@ export function createLab(canvas, labels, ports, choose, ui) {
     position();
   }
 
+  // moves the camera along the board, in the direction the screen shows (sideways and forward/back)
+  function movePan(from, right, forward) {
+    pan.x = T.MathUtils.clamp(from.x + Math.cos(angle) * right - Math.sin(angle) * forward, -panLimit.x, panLimit.x);
+    pan.z = T.MathUtils.clamp(from.z - Math.sin(angle) * right - Math.cos(angle) * forward, -panLimit.z, panLimit.z);
+  }
+  const unitsPerPixel = () => (camera.right - camera.left) / camera.zoom / width;
+
+  function setPanMode(on) {
+    panMode = on;
+    canvas.style.cursor = on ? 'move' : '';
+  }
+
   function view(overhead) {
+    pan.set(0, 0, 0);
     angle = overhead ? 0 : startAngle;
     elevation = overhead ? Math.PI / 2 - .001 : startElevation;
     camera.zoom = 1;
@@ -247,10 +265,13 @@ export function createLab(canvas, labels, ports, choose, ui) {
   }
 
   let drag;
+  canvas.addEventListener('contextmenu', event => event.preventDefault());
   canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || (event.button !== 0 && event.button !== 1 && event.button !== 2)) return;
     canvas.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle, elevation, moved: false };
+    // the Move button, Shift, or the right and middle mouse buttons slide the view instead of rotating it
+    const sliding = panMode || event.shiftKey || event.button !== 0;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, angle, elevation, sliding, from: pan.clone(), moved: false };
   });
   canvas.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
@@ -258,6 +279,12 @@ export function createLab(canvas, labels, ports, choose, ui) {
     const dy = event.clientY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
     drag.moved = true;
+    if (drag.sliding) {
+      const unit = unitsPerPixel();
+      movePan(drag.from, -dx * unit, dy * unit / Math.sin(elevation));
+      position();
+      return;
+    }
     angle = drag.angle - dx * .009;
     elevation = T.MathUtils.clamp(drag.elevation + dy * .006, .35, 1.569);
     position();
@@ -269,6 +296,14 @@ export function createLab(canvas, labels, ports, choose, ui) {
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
   canvas.addEventListener('keydown', event => {
+    const step = 1.2 / camera.zoom;
+    if (event.shiftKey && event.key.startsWith('Arrow')) {
+      const move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key];
+      movePan(pan.clone(), ...move);
+      event.preventDefault();
+      position();
+      return;
+    }
     switch (event.key) {
       case 'ArrowLeft': angle -= .15; break;
       case 'ArrowRight': angle += .15; break;
@@ -291,5 +326,5 @@ export function createLab(canvas, labels, ports, choose, ui) {
   const resize = new ResizeObserver(fit);
   resize.observe(canvas.parentElement);
   fit();
-  return { highlight, flow, view, zoom, fit, scenario };
+  return { highlight, flow, view, zoom, fit, scenario, setPanMode };
 }

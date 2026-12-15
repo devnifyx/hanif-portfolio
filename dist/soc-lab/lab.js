@@ -104,6 +104,8 @@ function syncFlow() {
   diagram.flow(playing && mode === '2d');
 }
 
+let panOn = false;
+
 function updateHint() {
   const box = hint.parentElement;
   let state = 'idle';
@@ -121,7 +123,7 @@ function updateHint() {
   } else if (mode3D.disabled) {
     hint.textContent = '3D unavailable · use the 2D view';
   } else {
-    hint.textContent = mode === '3d' ? 'Drag to rotate · click a device or cable' : 'Click a device or port to trace its cable';
+    hint.textContent = mode === '3d' ? (panOn ? 'Drag to slide the view · Move again to rotate' : 'Drag to rotate · Move button to slide') : 'Click a device or port to trace its cable';
   }
   box.dataset.state = state;
 }
@@ -334,8 +336,17 @@ try {
   choose(selected);
   $('#in').onclick = () => lab.zoom(0.2);
   $('#out').onclick = () => lab.zoom(-0.2);
+  $('#pan').onclick = () => {
+    panOn = $('#pan').getAttribute('aria-pressed') !== 'true';
+    $('#pan').setAttribute('aria-pressed', panOn);
+    lab.setPanMode(panOn);
+    updateHint();
+  };
   topView.onclick = () => lab.view(topView.getAttribute('aria-pressed') !== 'true');
   $('#reset').onclick = () => {
+    panOn = false;
+    $('#pan').setAttribute('aria-pressed', 'false');
+    lab.setPanMode(false);
     setTraffic(false);
     lab.view(false);
     choose(null);
