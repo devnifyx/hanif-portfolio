@@ -145,6 +145,67 @@ function zoomButton(build, index, label) {
   return button;
 }
 
+// ---------- project tour: the tour page runs in an iframe on this same page ----------
+const tourBox = el('dialog', 'tour-modal');
+const tourBar = el('div', 'tour-bar');
+const tourName = el('strong');
+const tourKind = el('span', 'lb-label', 'Project tour');
+const tourNewTab = el('a', 'lb-btn tour-ext');
+tourNewTab.target = '_blank';
+tourNewTab.rel = 'noreferrer';
+tourNewTab.title = 'Open in a new tab';
+tourNewTab.setAttribute('aria-label', 'Open the tour in a new tab');
+tourNewTab.append(icon('live'));
+const tourClose = lbButton('tour-close', 'Close the tour', 'close');
+const tourTitleWrap = el('div', 'tour-title');
+tourTitleWrap.append(tourName, tourKind);
+tourBar.append(tourTitleWrap, tourNewTab, tourClose);
+const tourFrame = el('div', 'tour-frame');
+const tourLoading = el('span', 'tour-loading', 'Loading the tour…');
+const tourIframe = el('iframe');
+tourIframe.setAttribute('allow', 'fullscreen');
+tourIframe.setAttribute('allowfullscreen', '');
+tourIframe.addEventListener('load', () => {
+  if (!tourIframe.getAttribute('src') || tourIframe.getAttribute('src') === 'about:blank') return;
+  tourFrame.classList.add('is-ready');
+  try {
+    const win = tourIframe.contentWindow;
+    const doc = tourIframe.contentDocument;
+    win.focus(); // so the arrow keys step through the slides straight away
+    // Esc closes the viewer, unless the tour's own notes panel is open (Esc closes that first)
+    doc.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && doc.querySelector('#notes')?.hidden !== false) closeTour();
+    }, true);
+  } catch { /* cross-origin: the close button still works */ }
+});
+tourFrame.append(tourLoading, tourIframe);
+const tourHint = el('p', 'tour-hint', 'Turn your phone sideways for a bigger view.');
+tourBox.append(tourBar, tourFrame, tourHint);
+document.body.append(tourBox);
+
+function openTour(build, opener) {
+  tourName.textContent = build.title;
+  tourIframe.title = build.title + ' project tour';
+  tourNewTab.href = build.links.tour;
+  tourFrame.classList.remove('is-ready');
+  tourBox.style.setProperty('--tone', build.tone);
+  tourBox.opener = opener;
+  document.documentElement.classList.add('lb-open');
+  tourBox.showModal();
+  tourIframe.src = build.links.tour;
+}
+
+function closeTour() {
+  if (tourBox.open) tourBox.close();
+}
+tourBox.addEventListener('close', () => {
+  document.documentElement.classList.remove('lb-open');
+  tourIframe.src = 'about:blank'; // stops the slides and any timers
+  tourBox.opener?.focus({ preventScroll: true });
+});
+tourClose.addEventListener('click', closeTour);
+tourBox.addEventListener('click', event => { if (event.target === tourBox) closeTour(); });
+
 // ---------- lightbox: one native <dialog>, so focus is trapped and Esc closes it ----------
 const box = el('dialog', 'lightbox');
 box.setAttribute('aria-label', 'Image viewer');
@@ -309,7 +370,15 @@ function card(build, index) {
   body.append(stack);
 
   const actions = el('div', 'actions');
-  if (build.links.tour) actions.append(action(build.links.tour, 'Watch project tour', 'play', 'solid'));
+  if (build.links.tour) {
+    const tour = action(build.links.tour, 'Watch project tour', 'play', 'solid', false);
+    tour.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; // let "open in new tab" work
+      event.preventDefault();
+      openTour(build, tour);
+    });
+    actions.append(tour);
+  }
   if (build.links.live) actions.append(action(build.links.live, 'Open live app', 'live', 'outline'));
   if (build.links.github) actions.append(action(build.links.github, 'View on GitHub', 'github', 'outline'));
   body.append(actions);
