@@ -1,3 +1,5 @@
+import { createDiagram } from './diagram.js';
+
 const ports = [
   {
     number: 2, name: 'Internet router', color: '#ffd86e', host: 1, device: 'router',
@@ -30,9 +32,14 @@ const $ = selector => document.querySelector(selector);
 const hint = $('#hint');
 const traffic = $('#traffic');
 const topView = $('#top');
-const idleHint = 'Drag to rotate · Select a device or cable';
+const mode2D = $('#view-2d');
+const mode3D = $('#view-3d');
+const base = '192.168.10.';
+const formatAddress = port => port.host ? base + port.host : 'Mirror · No IP';
+let mode = '3d';
 let selected = null;
 let lab;
+const diagram = createDiagram($('#diagram'), ports, choose, formatAddress);
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -45,7 +52,7 @@ for (const port of ports) {
   button.className = 'port';
   button.style.setProperty('--tone', port.color);
   const info = document.createElement('span');
-  info.append(element('strong', port.name), document.createElement('small'));
+  info.append(element('strong', port.name), element('small', formatAddress(port)));
   const jack = element('span', String(port.number).padStart(2, '0'));
   jack.className = 'jack';
   jack.setAttribute('aria-hidden', 'true');
@@ -73,7 +80,39 @@ function setTraffic(play) {
     tick();
     counter = setInterval(tick, 420);
   }
-  lab.flow(play);
+  syncFlow();
+}
+
+function syncFlow() {
+  const playing = traffic.getAttribute('aria-pressed') === 'true';
+  lab?.flow(playing && mode === '3d');
+  diagram.flow(playing && mode === '2d');
+}
+
+function updateHint() {
+  if (selected) {
+    hint.textContent = 'Port ' + selected.number + ' · ' + selected.name + ' · ' + formatAddress(selected);
+  } else if (traffic.getAttribute('aria-pressed') === 'true') {
+    hint.textContent = 'Simulated flow · Port 5 → Port 4, with a copy to Port 7';
+  } else if (mode3D.disabled) {
+    hint.textContent = '3D unavailable · Select a device or port in 2D';
+  } else {
+    hint.textContent = mode === '3d' ? 'Drag to rotate · Select a device or cable' : 'Select a device or numbered port to trace its cable';
+  }
+}
+
+function showView(view) {
+  mode = view;
+  const is3D = view === '3d';
+  $('.stage').dataset.mode = view;
+  mode2D.setAttribute('aria-pressed', !is3D);
+  mode3D.setAttribute('aria-pressed', is3D);
+  $('#diagram').hidden = is3D;
+  $('#model').hidden = $('#labels').hidden = !is3D;
+  $('.views').hidden = !is3D;
+  if (is3D) lab?.fit();
+  syncFlow();
+  updateHint();
 }
 
 function choose(port) {
@@ -81,10 +120,8 @@ function choose(port) {
   selected = port;
   for (const item of ports) item.button.setAttribute('aria-pressed', item === port);
   lab?.highlight(port);
-  if (lab && !$('#model').hidden) {
-    hint.textContent = port ? 'Port ' + port.number + ' · ' + port.name + ' · ' + port.button.querySelector('small').textContent
-      : traffic.getAttribute('aria-pressed') === 'true' ? 'Simulated flow · Port 5 → Port 4, with a copy to Port 7' : idleHint;
-  }
+  diagram.highlight(port);
+  updateHint();
   const detail = $('#detail');
   detail.style.setProperty('--detail-tone', port?.color ?? 'var(--green)');
   const route = port
@@ -108,11 +145,7 @@ function choose(port) {
 }
 
 function addressPlan() {
-  const base = '192.168.10.';
   $('#subnet').textContent = base + '0/24';
-  for (const port of ports) {
-    port.button.querySelector('small').textContent = port.host ? base + port.host : 'Mirror · No IP';
-  }
   const addresses = $('#addresses');
   addresses.replaceChildren();
   const hosts = [
@@ -131,11 +164,24 @@ addressPlan();
 choose(null);
 
 function fallback() {
-  $('#fallback').hidden = false;
-  $('#model').hidden = $('#labels').hidden = $('.toolbar').hidden = true;
-  $('#view-mode').textContent = 'Static view';
-  hint.textContent = 'Static view · Select a port in the wiring guide for details.';
+  lab = undefined;
+  mode3D.disabled = true;
+  mode3D.title = '3D requires WebGL';
+  enableControls('2d');
 }
+
+function enableControls(view) {
+  $('#fallback').hidden = true;
+  $('.view-picker').hidden = $('.toolbar').hidden = false;
+  showView(view);
+}
+
+mode2D.onclick = () => { if (mode !== '2d') showView('2d'); };
+mode3D.onclick = () => { if (mode !== '3d') showView('3d'); };
+traffic.onclick = () => {
+  setTraffic(traffic.getAttribute('aria-pressed') !== 'true');
+  choose(null);
+};
 
 try {
   const { createLab } = await import('./scene.js');
@@ -145,12 +191,10 @@ try {
       $('#out').disabled = zoom <= 0.7;
       $('#in').disabled = zoom >= 2;
       topView.setAttribute('aria-pressed', overhead);
-      $('#view-mode').textContent = overhead ? 'Top view' : '3D view';
     },
     fallback,
   });
-  $('#fallback').hidden = true;
-  $('.toolbar').hidden = false;
+  enableControls('3d');
   choose(selected);
   $('#in').onclick = () => lab.zoom(0.2);
   $('#out').onclick = () => lab.zoom(-0.2);
@@ -158,10 +202,6 @@ try {
   $('#reset').onclick = () => {
     setTraffic(false);
     lab.view(false);
-    choose(null);
-  };
-  traffic.onclick = () => {
-    setTraffic(traffic.getAttribute('aria-pressed') !== 'true');
     choose(null);
   };
 } catch (error) {

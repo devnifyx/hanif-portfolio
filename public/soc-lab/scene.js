@@ -203,5 +203,5 @@ export function createLab(canvas, labels, ports, choose, ui) {
   const resize = new ResizeObserver(fit);
   resize.observe(canvas.parentElement);
   fit();
-  return { highlight, flow, view, zoom };
+  return { highlight, flow, view, zoom, fit };
 }

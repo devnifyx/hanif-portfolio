@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1011">
-  <title>3D SOC Setup · OpenSOC Lab · Muhammad Hanif</title>
-  <meta name="description" content="Explore Muhammad Hanif’s OpenSOC workshop setup in 3D, from the internet gateway to the Raspberry Pis and Security Onion sensor.">
+  <title>SOC Setup · OpenSOC Lab · Muhammad Hanif</title>
+  <meta name="description" content="Explore Muhammad Hanif’s OpenSOC workshop setup in 2D and 3D, from the internet gateway to the Raspberry Pis and Security Onion sensor.">
   <link rel="icon" href="/assets/kubus-zamrud.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@
     <div class="intro">
       <div class="intro-copy">
         <p class="eyebrow"><span></span>OpenSOC workshop · Internship build</p>
-        <h1>3D SOC <em>Setup</em></h1>
+        <h1>SOC <em>Setup</em></h1>
         <p class="lead">Explore the Security Onion lab I set up during my internship, from the internet gateway to the monitoring sensor.</p>
         <ul class="chips" aria-label="Technologies">
           <li>Security Onion</li><li>Port mirroring (SPAN)</li><li>Managed switch</li><li>Raspberry Pi</li><li>DVWA</li>
@@ -48,7 +48,10 @@
           <ul id="legend" aria-label="Cable colours"></ul>
           <span class="stage-meta">
             <span id="live" class="live" hidden><i></i>Mirroring · <b id="pkts">0</b> pkts</span>
-            <span id="view-mode">Static view</span>
+            <span class="view-picker" role="group" aria-label="Topology view" hidden>
+              <button id="view-2d" type="button" aria-controls="diagram" aria-pressed="false">2D</button>
+              <button id="view-3d" type="button" aria-controls="model" aria-pressed="true">3D</button>
+            </span>
           </span>
         </div>
         <div id="viewport">
@@ -57,6 +60,7 @@
           <img id="fallback" src="./overview.webp" alt="Internet router connected to switch port 2. Switch ports 4 through 7 lead to two Raspberry Pis and both interfaces on the mini PC.">
           <canvas id="model" aria-label="Rotate the lab with the arrow keys. Use plus and minus to zoom." tabindex="0" hidden></canvas>
           <div id="labels" hidden></div>
+          <div id="diagram" role="group" aria-label="2D network topology" hidden></div>
         </div>
         <div class="toolbar" hidden>
           <button id="traffic" aria-pressed="false" title="Animate simulated port mirroring">
