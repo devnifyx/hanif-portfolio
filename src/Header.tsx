@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Box, ChevronDown, FolderGit2, Menu, X } from 'lucide-react';
 import { profile } from './data';
 
 const sections = [
@@ -13,6 +13,25 @@ export function Header() {
   const [current, setCurrent] = useState('home');
   const [scrolled, setScrolled] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
+  const projectsMenu = useRef<HTMLDetailsElement>(null);
+
+  function closeMenus() {
+    if (projectsMenu.current) projectsMenu.current.open = false;
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    const closeOutside = (event: Event) => {
+      const menu = projectsMenu.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, []);
 
   useEffect(() => {
     const scrollRoot = document.scrollingElement ?? document.documentElement;
@@ -53,16 +72,33 @@ export function Header() {
   }, []);
 
   return (
-    <header className={'site-header' + (scrolled ? ' is-scrolled' : '')} onKeyDown={e => e.key === 'Escape' && setOpen(false)}>
+    <header className={'site-header' + (scrolled ? ' is-scrolled' : '')} onKeyDown={e => {
+      if (e.key !== 'Escape') return;
+      const menu = projectsMenu.current;
+      if (menu?.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      } else setOpen(false);
+    }}>
       <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
       <div className="header-inner">
-        <a href="#home" className="brand" aria-label={profile.name + ' — Home'} onClick={() => setOpen(false)}>
+        <a href="#home" className="brand" aria-label={profile.name + ' — Home'} onClick={closeMenus}>
           <img className="brand-logo" src="/assets/kubus-zamrud.svg" width="40" height="40" alt="" />
           <span className="brand-name">{profile.name.toUpperCase()}</span>
         </a>
         <nav id="site-menu" className={'site-menu' + (open ? ' open' : '')} aria-label="Main navigation">
-          {sections.map(([id, label]) => (
-            <a key={id} href={'#' + id} aria-current={current === id ? 'location' : undefined} onClick={() => setOpen(false)}>
+          {sections.map(([id, label]) => id === 'work' ? (
+            <details key={id} ref={projectsMenu} className="projects-menu">
+              <summary aria-current={current === id ? 'location' : undefined}>
+                {label}<ChevronDown size={13} aria-hidden="true" />
+              </summary>
+              <div className="projects-links">
+                <a href="#work" onClick={closeMenus}><FolderGit2 size={16} />All projects</a>
+                <a href="/soc-lab/index.html" onClick={closeMenus}><Box size={16} />3D SOC Setup</a>
+              </div>
+            </details>
+          ) : (
+            <a key={id} href={'#' + id} aria-current={current === id ? 'location' : undefined} onClick={closeMenus}>
               {label}
             </a>
           ))}

@@ -134,18 +134,30 @@ a.tag-chip:hover { background: var(--a20); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--pad-r) 14px 36px; max-width: 1600px; margin: 0 auto; }
 .brand { display: flex; align-items: center; gap: 14px; font: 500 14px var(--display); letter-spacing: .02em; white-space: nowrap; }
 .brand-logo { filter: drop-shadow(0 0 8px var(--a20)); }
-.site-menu { display: flex; gap: clamp(14px, 2vw, 30px); }
-.site-menu a {
+.site-menu { display: flex; gap: clamp(12px, 1.8vw, 30px); }
+.site-menu > a, .projects-menu summary {
   position: relative; padding: 6px 0;
   font: 500 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
   transition: color .2s;
 }
-.site-menu a:hover { color: var(--fg); }
-.site-menu a[aria-current] { color: var(--fg); font-weight: 700; }
-.site-menu a[aria-current]::after {
+.site-menu a:hover, .projects-menu summary:hover { color: var(--fg); }
+.site-menu [aria-current] { color: var(--fg); font-weight: 700; }
+.site-menu [aria-current]::after {
   content: ''; position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 8px var(--accent); transform: translateX(-50%);
 }
+.projects-menu { position: relative; }
+.projects-menu summary { display: flex; align-items: center; gap: 4px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: var(--a10); }
+.projects-menu summary::-webkit-details-marker { display: none; }
+.projects-menu[open] summary svg { transform: rotate(180deg); color: var(--accent); }
+.projects-links {
+  position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  width: 196px; padding: 6px; border: 1px solid var(--a35); border-radius: 12px;
+  background: var(--card); box-shadow: 0 14px 36px rgba(0, 0, 0, .45);
+}
+.projects-links a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 7px; font: 600 14px/1.5 var(--body); }
+.projects-links a:is(:hover, :focus-visible) { background: var(--a10); }
+.projects-links svg { color: var(--accent); }
 .menu-toggle { display: none; width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--line-2); place-items: center; }
 
 /* ---------- social rail ---------- */
@@ -631,15 +643,17 @@ html { zoom: var(--z); }
   .edu-img { display: none; }
 }
 /* small laptops / iPad Pro: full nav still shows, so give it the room the name would take */
-@media (min-width: 981px) and (max-width: 1180px) {
+@media (min-width: 981px) and (max-width: 1250px) {
   .brand-name { display: none; }
-  .site-menu a { letter-spacing: .14em; }
+  .site-menu > a, .projects-menu summary { letter-spacing: .12em; }
 }
 @media (max-width: 980px) {
   .site-menu { position: fixed; inset: 69px 0 0; flex-direction: column; gap: 0; padding: 20px 28px; background: rgba(14, 17, 19, .97); backdrop-filter: blur(14px); transform: translateY(-10px); opacity: 0; visibility: hidden; transition: transform .3s, opacity .3s, visibility .3s; }
   .site-menu.open { transform: none; opacity: 1; visibility: visible; }
-  .site-menu a { font-size: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .site-menu a[aria-current]::after { left: auto; right: 0; bottom: 50%; transform: translateY(50%); }
+  .site-menu { overflow-y: auto; }
+  .site-menu > a, .projects-menu summary { font-size: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .site-menu [aria-current]::after { left: auto; right: 0; bottom: 50%; transform: translateY(50%); }
+  .projects-links { position: static; transform: none; width: 100%; margin: 6px 0; box-shadow: none; }
   .menu-toggle { display: grid; }
   .site-header::before { background: rgba(14, 17, 19, .85); backdrop-filter: blur(14px); }
   .social-rail { display: none; }
