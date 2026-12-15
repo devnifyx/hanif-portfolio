@@ -227,7 +227,7 @@ html.lb-open { overflow: hidden; }
   border: 1px solid var(--a35); background: var(--a10); color: #b8ffd0;
   font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase;
 }
-.badge svg { width: 13px; height: 13px; }
+.badge svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .host { margin-top: 10px; font: 12px var(--mono); color: var(--dim); letter-spacing: .04em; }
 .build h2 { margin-top: 14px; font: 700 clamp(36px, 4.4vw, 62px)/1 var(--display); letter-spacing: -.045em; }
 .tagline { margin-top: 8px; font: italic 500 clamp(16px, 1.5vw, 19px) var(--display); color: var(--tone, #8fb4ff); letter-spacing: -.01em; }

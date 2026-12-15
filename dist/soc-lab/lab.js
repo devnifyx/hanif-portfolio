@@ -249,8 +249,8 @@ const scenarioPanel = $('#scenario');
   $('#viewport').append(alert);
 }
 const scenarioButton = $('#scenario-btn');
-const playIcon = '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
-const pauseIcon = '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>';
+const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#play"/></svg>';
+const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#pause"/></svg>';
 const stepButtons = scenarioSteps.map((step, index) => {
   const button = element('button', String(index + 1).padStart(2, '0'));
   button.type = 'button';
