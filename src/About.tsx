@@ -6,6 +6,12 @@ import {
 import { achievements, disciplines, openTo, profile, projects } from './data';
 import { CountUp, GithubIcon, LinkedinIcon, icons, useReveal } from './ui';
 
+const identityLinks = [
+  { label: 'GitHub', href: profile.github, Icon: GithubIcon },
+  { label: 'LinkedIn', href: profile.linkedin, Icon: LinkedinIcon },
+  { label: 'Résumé', href: profile.resume, Icon: FileText },
+];
+
 function Typed({ text }: { text: string }) {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -87,14 +93,25 @@ export function About() {
         </aside>
       </div>
 
-      <address className="identity reveal">
-        <span className="id-label"><User size={15} /> IDENTITY & CONTACT</span>
-        <div className="id-item"><span className="sq-icon"><MapPin size={14} /></span><div><small>LOCATION</small><strong>{profile.location}</strong></div></div>
-        <a className="id-item" href={'mailto:' + profile.email}><span className="sq-icon"><Mail size={14} /></span><div><small>EMAIL</small><strong>{profile.email}</strong></div></a>
-        <a className="id-item" href={profile.github} target="_blank" rel="noreferrer"><span className="sq-icon"><GithubIcon size={14} /></span><div><small>GITHUB</small><strong>{profile.githubLabel}</strong></div><ArrowUpRight size={13} className="id-arrow" /></a>
-        <a className="id-item" href={profile.linkedin} target="_blank" rel="noreferrer"><span className="sq-icon"><LinkedinIcon size={14} /></span><div><small>LINKEDIN</small><strong>{profile.linkedinLabel}</strong></div><ArrowUpRight size={13} className="id-arrow" /></a>
-        <a className="id-item" href={profile.resume} target="_blank" rel="noreferrer"><span className="sq-icon"><FileText size={14} /></span><div><small>RESUME</small><strong>View résumé</strong></div><ArrowUpRight size={13} className="id-arrow" /></a>
-      </address>
+      <section className="identity reveal" aria-labelledby="identity-heading">
+        <div className="identity-head">
+          <h3 id="identity-heading"><User size={15} aria-hidden="true" /> Identity &amp; Contact</h3>
+          <span className="id-location"><MapPin size={13} aria-hidden="true" /> {profile.location}</span>
+        </div>
+        <address className="identity-links">
+          <a className="id-link id-email" href={'mailto:' + profile.email}>
+            <span className="sq-icon" aria-hidden="true"><Mail size={15} /></span>
+            <span className="id-email-text"><small>Email</small><strong>{profile.email}</strong></span>
+            <ArrowUpRight size={14} className="id-arrow" aria-hidden="true" />
+          </a>
+          {identityLinks.map(({ label, href, Icon }) => (
+            <a key={label} className="id-link id-profile" href={href} target="_blank" rel="noreferrer">
+              <span className="sq-icon" aria-hidden="true"><Icon size={15} /></span>
+              <span>{label}</span>
+            </a>
+          ))}
+        </address>
+      </section>
     </section>
   );
 }
