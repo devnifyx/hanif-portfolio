@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, ChevronDown, FolderGit2, Menu, X } from 'lucide-react';
+import { Box, ChevronDown, FolderGit2, Menu, Trophy, X } from 'lucide-react';
 import { profile } from './data';
 
 const sections = [
@@ -95,6 +95,7 @@ export function Header() {
               <div className="projects-links">
                 <a href="#work" onClick={closeMenus}><FolderGit2 size={16} />All projects</a>
                 <a href="/soc-lab/index.html" onClick={closeMenus}><Box size={16} />3D SOC Setup</a>
+                <a href="/hackathon/index.html" onClick={closeMenus}><Trophy size={16} />Hackathon</a>
               </div>
             </details>
           ) : (

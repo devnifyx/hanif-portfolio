@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1011">
+  <title>Hackathon · Muhammad Hanif</title>
+  <meta name="description" content="Products Muhammad Hanif built inside a hackathon week, each with a guided tour, a live app and the source code.">
+  <link rel="icon" href="/assets/kubus-zamrud.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./hackathon.css">
+</head>
+<body>
+  <header>
+    <a class="back" href="/#work">
+      <img src="/assets/kubus-zamrud.svg" width="32" height="32" alt="">
+      <span class="crumb"><span class="crumb-back">← Projects</span><span class="crumb-sep">/</span><span class="crumb-here">Hackathon</span></span>
+    </a>
+    <div class="group">
+      <span class="online"><i></i><span id="count">Builds</span></span>
+      <span>Hackathon archive</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span>Hackathon archive</p>
+        <h1>Built against <em>the clock.</em></h1>
+        <p class="lead">Products I designed and shipped inside a hackathon week. Each one comes with a guided tour, the live app and the source code.</p>
+      </div>
+      <dl class="glance" id="glance" aria-label="At a glance"></dl>
+    </section>
+    <div id="builds" class="builds"></div>
+  </main>
+  <footer>
+    <a href="/#work">← Back to projects</a>
+    <span>More hackathon builds will be added here</span>
+  </footer>
+  <script type="module" src="./hackathon.js"></script>
+</body>
+</html>
