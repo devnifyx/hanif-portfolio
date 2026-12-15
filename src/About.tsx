@@ -3,7 +3,7 @@ import {
   ArrowUpRight, Award, ChartNoAxesColumnIncreasing, Crosshair, FileText, FolderGit2,
   GraduationCap, Mail, MapPin, Radar, Trophy, User,
 } from 'lucide-react';
-import { achievements, disciplines, profile, projects } from './data';
+import { achievements, disciplines, openTo, profile, projects } from './data';
 import { CountUp, GithubIcon, LinkedinIcon, icons, useReveal } from './ui';
 
 function Typed({ text }: { text: string }) {
@@ -79,7 +79,10 @@ export function About() {
           </div>
           <div className="glance-card list">
             <div><span><Crosshair size={13} /> FOCUS</span><span className="pill">OSINT & CTI</span></div>
-            <div><span><User size={13} /> CURRENT ROLE</span><span className="pill">CTI Intern · BitRanger</span></div>
+            <div className="open-to">
+              <span><User size={13} /> OPEN TO ROLES</span>
+              <ul>{openTo.map(r => <li key={r} className="pill">{r}</li>)}</ul>
+            </div>
           </div>
         </aside>
       </div>

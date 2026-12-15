@@ -40,7 +40,7 @@ export const stations = [
     feed: 'Intel briefings',
     work: [
       { kind: 'Project', title: 'LekirraX', text: 'Open-source threat data, AI-assisted classification and analyst dashboards.', href: '../?project=LekirraX#work', tour: '../lekirrax-tour.html' },
-      { kind: 'Experience', title: 'BitRanger Sdn. Bhd.', text: 'OSINT & CTI intern: leak monitoring and phishing takedowns.', href: '../#experience' },
+      { kind: 'Experience', title: 'BitRanger Sdn. Bhd.', text: 'OSINT & CTI internship (Jul – Dec 2026): leak monitoring and phishing takedowns.', href: '../#experience' },
     ],
     records: [
       [

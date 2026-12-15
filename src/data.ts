@@ -10,6 +10,11 @@ export const profile = {
   resume: 'https://www.mhanif.my/Resume.pdf',
 };
 
+export const openTo = [
+  'SOC Analyst', 'CTI Analyst', 'OSINT Analyst', 'Cybersecurity Analyst',
+  'Incident Response', 'Junior Pentester', 'IT Executive',
+];
+
 export const gen = (name: string) => `/assets/gen/${name}.jpg`;
 
 export const heroRoles = ['THREAT INTEL ANALYST', 'OSINT INVESTIGATOR', 'SOC ANALYST', 'TOOL BUILDER'];
@@ -142,9 +147,9 @@ export const experiences = [
     org: 'BitRanger Sdn. Bhd.',
     banner: 'BITRANGER // CYBER THREAT INTELLIGENCE',
     mode: 'PENANG',
-    period: 'JULY 2026 – PRESENT',
-    shortPeriod: 'JUL 2026 – NOW',
-    status: 'ACTIVE',
+    period: 'JULY 2026 – DECEMBER 2026',
+    shortPeriod: 'JUL – DEC 2026',
+    status: 'COMPLETED',
     program: 'OSINT & CTI INTERNSHIP',
     roleA: 'OSINT & CTI',
     roleB: 'Intern',
@@ -162,7 +167,7 @@ export const experiences = [
       { title: 'Onboarding', note: 'CTI team induction' },
       { title: 'Leak Monitoring', note: 'Corporate data exposure' },
       { title: 'Takedowns', note: 'Phishing & impersonation' },
-      { title: 'In Progress', note: 'Since July 2026', last: true },
+      { title: 'Completed', note: 'December 2026', last: true },
     ],
   },
   {
@@ -358,7 +363,7 @@ export const journey = [
     'Google Cybersecurity Professional Certificate',
     'PHANTOM — Desktop workbench for authorized penetration testing & security auditing (Jul 2026 — Present)',
     'Freelance AI Engineer & Software Developer (Jun 2026 — Present)',
-    'OSINT & Cyber Threat Intelligence Intern — BitRanger Sdn. Bhd., Penang (Jul 2026 — Present)',
+    'OSINT & Cyber Threat Intelligence Intern — BitRanger Sdn. Bhd., Penang (Jul 2026 — Dec 2026)',
     'Graduating Bachelor of IT (Honours) in Cyber Security',
   ] },
 ];

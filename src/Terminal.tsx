@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { achievements, education, experiences, profile, projects, skillDomains } from './data';
+import { achievements, education, experiences, openTo, profile, projects, skillDomains } from './data';
 
 type Line = { id: number; kind: 'cmd' | 'out' | 'err' | 'ok' | 'dim'; text: ReactNode };
 
@@ -100,7 +100,7 @@ export function Terminal() {
       case 'whoami':
         return [
           line('ok', profile.name + ' · ' + profile.location),
-          line('out', 'Cybersecurity graduate working as an OSINT & CTI intern.'),
+          line('out', 'Cybersecurity graduate who completed an OSINT & CTI internship at BitRanger.'),
           line('out', 'Builds tools to investigate threats, connect clues across public sources,'),
           line('out', 'and help security teams understand what they are seeing.'),
           line('dim', `→ ${projects.length} projects · ${achievements.length} achievements · run "ls projects"`),
@@ -165,7 +165,8 @@ export function Terminal() {
         if (/hire/i.test(arg))
           return [
             line('dim', '[sudo] verifying credentials… ✓ authorised'),
-            line('ok', 'Great choice. Hanif is open to opportunities.'),
+            line('ok', 'Great choice. Hanif is open to opportunities:'),
+            line('out', openTo.join(' · ')),
             line('out', `Reach him at ${profile.email} — or run "copy email".`),
           ];
         return [line('err', `${profile.short.toLowerCase()} is not in the sudoers file. This incident will be reported. 🙂`)];
