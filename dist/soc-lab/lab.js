@@ -1,5 +1,11 @@
 const ports = [
   {
+    number: 2, name: 'Internet router', color: '#ffd86e', host: 1, device: 'router',
+    addressName: 'Router · Default gateway',
+    title: 'Internet uplink · Default gateway',
+    text: 'Connect the router’s WAN port to your internet connection and its LAN port to switch port 2. Its LAN address is the default gateway for VLAN 10. Keep inbound internet traffic blocked.',
+  },
+  {
     number: 4, name: 'Victim Pi', color: '#64c4ff', host: 6, device: 'victim',
     title: 'Raspberry Pi · Victim',
     text: 'This Pi hosts the workshop’s DVWA web app. Connect its Ethernet port to port 4. The switch copies its traffic to the monitor interface on port 7.',
@@ -40,7 +46,7 @@ for (const port of ports) {
   button.style.setProperty('--tone', port.color);
   const info = document.createElement('span');
   info.append(element('strong', port.name), document.createElement('small'));
-  button.append(info, element('em', 'Port ' + port.number));
+  button.append(info, element('em', 'Port ' + String(port.number).padStart(2, '0')));
   button.addEventListener('click', () => choose(selected === port ? null : port));
   $('#ports').append(button);
   port.button = button;
@@ -58,12 +64,13 @@ function choose(port) {
   lab?.highlight(port);
   if (lab && !$('#model').hidden) {
     hint.textContent = port ? 'Port ' + port.number + ' · ' + port.name + ' · ' + port.button.querySelector('small').textContent
-      : traffic.getAttribute('aria-pressed') === 'true' ? 'Simulated flow · Ports 4 and 5 mirror to port 7' : idleHint;
+      : traffic.getAttribute('aria-pressed') === 'true' ? 'Simulated flow · Port 5 → Port 4, with a copy to Port 7' : idleHint;
   }
   const detail = $('#detail');
+  detail.style.setProperty('--detail-tone', port?.color ?? 'var(--green)');
   detail.replaceChildren(
     element('h3', port?.title ?? 'Managed switch · 8 ports'),
-    element('p', port?.text ?? 'The switch forwards traffic between the Pis on ports 4 and 5. It sends a copy to port 7 so the sensor can observe the exchange. Port 6 carries management traffic.'),
+    element('p', port?.text ?? 'Port 2 links the lab to the router. The switch mirrors traffic from the two Pis on ports 4 and 5 to the sensor on port 7. Port 6 handles sensor management.'),
   );
   if (port) {
     const clear = element('button', 'Show all connections');
@@ -84,8 +91,8 @@ function addressPlan() {
   const addresses = $('#addresses');
   addresses.replaceChildren();
   const hosts = [
-    ['Gateway', base + '1'], ['Manager', base + '2'], ['Searcher', base + '3'],
-    ...ports.map(port => [port.name, port.host ? base + port.host : 'No IP']),
+    [ports[0].addressName, base + ports[0].host], ['Manager', base + '2'], ['Searcher', base + '3'],
+    ...ports.slice(1).map(port => [port.name, port.host ? base + port.host : 'No IP']),
     ['Laptop pool', base + '7 and up'],
   ];
   for (const [name, ip] of hosts) {
@@ -100,21 +107,24 @@ choose(null);
 function fallback() {
   $('#fallback').hidden = false;
   $('#model').hidden = $('#labels').hidden = $('.toolbar').hidden = true;
+  $('#view-mode').textContent = 'Static view';
   hint.textContent = 'Static view · Select a port in the wiring guide for details.';
 }
 
 try {
   const { createLab } = await import('./scene.js');
+  $('#model').hidden = $('#labels').hidden = false;
   lab = createLab($('#model'), $('#labels'), ports, choose, {
     view(zoom, overhead) {
       $('#out').disabled = zoom <= 0.7;
       $('#in').disabled = zoom >= 2;
       topView.setAttribute('aria-pressed', overhead);
+      $('#view-mode').textContent = overhead ? 'Top view' : '3D view';
     },
     fallback,
   });
   $('#fallback').hidden = true;
-  $('#model').hidden = $('#labels').hidden = $('.toolbar').hidden = false;
+  $('.toolbar').hidden = false;
   choose(selected);
   $('#in').onclick = () => lab.zoom(0.2);
   $('#out').onclick = () => lab.zoom(-0.2);

@@ -104,6 +104,11 @@ function jack(parent, x, y, z, direction, connected) {
 
 const switchFront = -1.38;
 const portX = number => (number - 4.5) * .64 + .32;
+const routerX = -5.48;
+const routerZ = -3.92;
+const routerLan = .6;
+const routerFront = 1.19;
+const routerHeight = .5;
 
 function managedSwitch(scene, ports) {
   const body = chassis(scene, 'switch', 0, switchFront - 1.48, 6.8, 2.96);
@@ -122,6 +127,43 @@ function managedSwitch(scene, ports) {
   }
   for (let i = 0; i < 4; i++) block(body, led, -3 + i * .15, .58, 1.49, .07, .07, .02);
   for (let i = 0; i < 11; i++) block(body, dark, 3, 1.067, -.97 + i * .14, .36, .009, .05);
+}
+
+function internetRouter(scene, port) {
+  const body = chassis(scene, 'router', routerX, routerZ, 2.94, 2.38);
+  block(body, black, 0, .49, 0, 2.94, .82, 2.38, .17);
+  block(body, metal(0x42544e), 0, .88, 0, 2.93, .25, 2.36, .13);
+  print(body, 'GATEWAY', 0, 1.012, -.13, 1.91, .39);
+  const accent = new T.MeshBasicMaterial({ color: port.color });
+  block(body, accent, 0, 1.009, .28, 1.85, .01, .025);
+  for (let i = 0; i < 8; i++) {
+    block(body, dark, -.59 + i * .17, 1.009, -.78, .069, .012, .39);
+  }
+  jack(body, routerLan, routerHeight, routerFront, 1, true);
+  jack(body, -.6, routerHeight, routerFront, 1, false);
+  print(body, 'WAN', -.6, 1.012, .86, .58, .27, '#091316', '#7cbcff');
+  print(body, 'LAN', routerLan, 1.012, .86, .58, .27, '#091316', port.color);
+  for (const x of [-1.18, 1.18]) {
+    block(body, dark, x, .36, -1.18, .29, .28, .23, .048);
+  }
+}
+
+function makeWorkbench(scene) {
+  block(scene, metal(0x182725, .3, .76), -.76, -.22, -.31, 13.05, .38, 10.5, .12);
+  const lineMat = new T.LineBasicMaterial({ color: 0x416255, transparent: true, opacity: .38 });
+  const lines = [];
+  for (let x = -6.8; x <= 5.25; x += .6) lines.push(x, -.024, -5.24, x, -.024, 4.6);
+  for (let z = -5.24; z <= 4.65; z += .6) lines.push(-6.8, -.024, z, 5.25, -.024, z);
+  const lineGeometry = new T.BufferGeometry();
+  lineGeometry.setAttribute('position', new T.Float32BufferAttribute(lines, 3));
+  scene.add(new T.LineSegments(lineGeometry, lineMat));
+  const trim = new T.MeshBasicMaterial({ color: 0x477b63 });
+  for (const x of [-6.97, 5.45]) {
+    for (const z of [-5.38, 4.79]) {
+      block(scene, trim, x, -.021, z, .42, .008, .035);
+      block(scene, trim, x + (x < 0 ? -.19 : .19), -.021, z + (z < 0 ? .19 : -.19), .035, .008, .42);
+    }
+  }
 }
 
 function pi(scene, role, x) {
@@ -182,20 +224,35 @@ function sensor(scene) {
 }
 
 export function buildHardware(scene, ports) {
+  makeWorkbench(scene);
+  internetRouter(scene, ports.find(port => port.device === 'router'));
   managedSwitch(scene, ports);
   pi(scene, 'victim', -3.88);
   pi(scene, 'attacker', -.95);
   sensor(scene);
-  const ends = [[-3.32, .48], [-.39, .48], [2.32, .6], [3.98, .6]];
-  return ports.map((port, i) => {
+  const ends = new Map([[4, [-3.32, .48]], [5, [-.39, .48]], [6, [2.32, .6]], [7, [3.98, .6]]]);
+  return ports.map(port => {
     const x = portX(port.number);
-    const [end, height] = ends[i];
-    const curve = new T.CubicBezierCurve3(
-      new T.Vector3(x, .56, switchFront + .21),
-      new T.Vector3(x, .56, .63 - i * .26),
-      new T.Vector3(end, height, -.46 - i * .26),
-      new T.Vector3(end, height, .96),
-    );
+    const start = new T.Vector3(x, .56, switchFront + .21);
+    let curve;
+    if (port.device === 'router') {
+      curve = new T.CatmullRomCurve3([
+        start,
+        new T.Vector3(x - .1, .51, -.77),
+        new T.Vector3(-3.57, .15, -.66),
+        new T.Vector3(routerX + routerLan, .22, -1.48),
+        new T.Vector3(routerX + routerLan, routerHeight, routerZ + routerFront + .31),
+      ]);
+    } else {
+      const [end, height] = ends.get(port.number);
+      const offset = (port.number - 4) * .26;
+      curve = new T.CubicBezierCurve3(
+        start,
+        new T.Vector3(x, .56, .63 - offset),
+        new T.Vector3(end, height, -.46 - offset),
+        new T.Vector3(end, height, .96),
+      );
+    }
     const mat = metal(port.color, .15, .32);
     const cable = mesh(scene, new T.TubeGeometry(curve, 56, .064, 10, false), mat, 0, 0, 0);
     cable.userData.port = port;

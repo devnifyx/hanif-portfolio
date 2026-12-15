@@ -7,40 +7,41 @@ export function createLab(canvas, labels, ports, choose, ui) {
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-6, 6, 5, -5, .1, 100);
   scene.add(new T.HemisphereLight(0xf2fcff, 0x9dbecc, 1.65));
-  const key = new T.DirectionalLight(0xffffff, 2.05);
+  const key = new T.DirectionalLight(0xfff8ed, 2.15);
   key.position.set(-5, 10, 6);
-  const rim = new T.DirectionalLight(0x78eed4, 1.4);
+  const rim = new T.DirectionalLight(0xa0fadc, 1.65);
   rim.position.set(4, 4, -6);
   scene.add(key, rim);
-  const grid = new T.GridHelper(48, 48, 0x516064, 0x516064);
-  grid.material.transparent = true;
-  grid.material.opacity = .21;
-  scene.add(grid);
   const links = buildHardware(scene, ports);
+  const colors = new Map(ports.map(port => [port.number, port.color]));
+  const sensorManagement = ports.find(port => port.number === 6);
+  const sensorMonitor = ports.find(port => port.number === 7);
   const deviceLabels = [
-    ['switch', 'Switch', 0, 1.1, -4.78, '#b6c8ce'],
-    ['victim', 'Victim Pi', -3.88, .08, 4.67, ports[0].color],
-    ['attacker', 'Attacker Pi', -.95, .08, 4.67, ports[1].color],
-    ['sensor', 'Sensor', 3.18, .08, 4.94, ports[3].color],
+    ['router', 'Internet router', 'Router', -5.48, .93, -5.58, colors.get(2)],
+    ['switch', 'Switch', 'Switch', 0, 1.1, -4.87, '#b6c8ce'],
+    ['victim', 'Victim Pi', 'Victim', -4.02, .08, 4.67, colors.get(4)],
+    ['attacker', 'Attacker Pi', 'Attacker', -.76, .08, 4.67, colors.get(5)],
+    ['sensor', 'Sensor', 'Sensor', 3.18, .08, 4.94, colors.get(7)],
   ];
   let selected = null;
   function pickDevice(id) {
-    if (id === 'sensor') choose(selected === ports[2] ? ports[3] : ports[2]);
+    if (id === 'sensor') choose(selected === sensorManagement ? sensorMonitor : sensorManagement);
     else choose(ports.find(port => port.device === id) ?? null);
   }
-  const markers = deviceLabels.map(([id, name, x, y, z, tone]) => {
+  const markers = deviceLabels.map(([id, name, shortName, x, y, z, tone]) => {
     const button = document.createElement('button');
     button.textContent = name;
     button.className = 'device';
+    button.setAttribute('aria-label', name);
     button.style.setProperty('--tone', tone);
     button.addEventListener('click', () => pickDevice(id));
     labels.append(button);
-    return { id, button, point: new T.Vector3(x, y, z) };
+    return { id, name, shortName, button, point: new T.Vector3(x, y, z) };
   });
 
-  const origin = new T.Vector3(0, .56, .08);
-  const startAngle = -.105;
-  const startElevation = .82;
+  const origin = new T.Vector3(-.76, .56, -.28);
+  const startAngle = -.14;
+  const startElevation = .88;
   let angle = startAngle, elevation = startElevation, width = 1, height = 1;
   let playing = false, frame = 0, startTime = 0;
 
@@ -50,7 +51,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
 
   function position() {
     const overhead = elevation > 1.54;
-    const scale = Math.max(11.9 / width, (9.65 + Math.max(0, elevation - startElevation) * 2) / height);
+    const scale = Math.max(14.2 / width, (10.45 + Math.max(0, elevation - startElevation) * 3.3) / height);
     camera.right = width * scale / 2;
     camera.left = -camera.right;
     camera.top = height * scale / 2;
@@ -69,7 +70,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
       const left = T.MathUtils.clamp(x, half, width - half);
       let top = T.MathUtils.clamp(y, 21, height - 21);
       if (width < 480 && !overhead && elevation === startElevation && angle === startAngle) {
-        top = id === 'switch' ? Math.max(20, y - 13) : Math.min(height - 19, y + 10);
+        top = id === 'switch' || id === 'router' ? Math.max(20, y - 10) : Math.min(height - 19, y + 10);
       }
       const overlaps = occupied.some(b => Math.abs(b.x - left) < b.half + half && Math.abs(b.y - top) < 36);
       const visible = Math.abs(pos.x) <= 1.04 && Math.abs(pos.y) <= 1.04 && !overlaps;
@@ -85,8 +86,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
   function fit() {
     width = canvas.parentElement.clientWidth;
     height = canvas.parentElement.clientHeight;
-    markers[1].button.textContent = width < 420 ? 'Victim' : 'Victim Pi';
-    markers[2].button.textContent = width < 420 ? 'Attacker' : 'Attacker Pi';
+    for (const { button, name, shortName } of markers) button.textContent = width < 420 ? shortName : name;
     renderer.setSize(width, height, false);
     position();
   }
@@ -96,7 +96,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
     for (const marker of markers) {
       const active = marker.id === (port?.device ?? 'switch');
       marker.button.setAttribute('aria-pressed', active);
-      if (marker.id === 'sensor') marker.button.style.setProperty('--tone', active ? port.color : ports[3].color);
+      if (marker.id === 'sensor') marker.button.style.setProperty('--tone', active ? port.color : sensorMonitor.color);
     }
     for (const link of links) {
       const mat = link.cable.material;
@@ -114,7 +114,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
     for (const { port, pulse, curve } of links) {
       const source = port.number === 5;
       const progress = source ? 1 - t * 2 : t * 2 - 1;
-      pulse.visible = port.number !== 6 && progress >= 0 && progress <= 1;
+      pulse.visible = [4, 5, 7].includes(port.number) && progress >= 0 && progress <= 1;
       if (pulse.visible) curve.getPointAt(progress, pulse.position);
     }
     render();

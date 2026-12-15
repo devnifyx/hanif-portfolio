@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1011">
   <title>3D SOC Setup · OpenSOC Lab · Muhammad Hanif</title>
-  <meta name="description" content="Explore Muhammad Hanif’s OpenSOC workshop setup in 3D. Trace the Raspberry Pi connections and the two Security Onion sensor interfaces.">
+  <meta name="description" content="Explore Muhammad Hanif’s OpenSOC workshop setup in 3D, from the internet gateway to the Raspberry Pis and Security Onion sensor.">
   <link rel="icon" href="/assets/kubus-zamrud.svg">
   <link rel="stylesheet" href="./lab.css">
 </head>
@@ -21,18 +21,22 @@
     <div class="intro">
       <p class="eyebrow">OpenSOC workshop</p>
       <h1>3D SOC Setup</h1>
-      <p>Explore the four-device Security Onion lab I set up during my internship.</p>
+      <p>Explore the Security Onion lab I set up during my internship, from the internet gateway to the monitoring sensor.</p>
     </div>
     <div class="workspace">
-      <section class="stage" aria-label="Interactive lab model">
+      <section class="stage" aria-labelledby="topology-heading">
+        <div class="stage-header">
+          <h2 id="topology-heading">Network topology</h2>
+          <span id="view-mode">Static view</span>
+        </div>
         <div id="viewport">
-          <img id="fallback" src="./overview.webp" alt="Managed switch connected to two Raspberry Pis and both network interfaces on a mini PC.">
+          <img id="fallback" src="./overview.webp" alt="Internet router connected to switch port 2. Switch ports 4 through 7 lead to two Raspberry Pis and both interfaces on the mini PC.">
           <canvas id="model" aria-label="Rotate the lab with the arrow keys. Use plus and minus to zoom." tabindex="0" hidden></canvas>
           <div id="labels" hidden></div>
         </div>
         <div class="toolbar" hidden>
-          <button id="traffic" aria-pressed="false" title="Animate simulated traffic">
-            <svg viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Traffic flow
+          <button id="traffic" aria-pressed="false" title="Animate simulated port mirroring">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Mirror demo
           </button>
           <div class="views">
             <button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
@@ -53,7 +57,7 @@
     <section class="setup" aria-labelledby="setup-heading">
       <h2 id="setup-heading">Setting up the lab</h2>
       <ol>
-        <li><h3>Prepare the switch</h3><p>Use a managed switch on <b>VLAN 10</b>. Reserve port 2 for the workshop uplink and ports 3 and 8 for laptops.</p></li>
+        <li><h3>Connect the internet gateway</h3><p>Connect the router’s WAN port to your internet connection and its LAN port to switch port 2 on <b>VLAN 10</b>. Reserve ports 3 and 8 for laptops.</p></li>
         <li><h3>Connect the two Pis</h3><p>Keep both Raspberry Pis on the isolated lab VLAN. Connect the victim to port 4 and the traffic source to port 5.</p></li>
         <li><h3>Separate the sensor interfaces</h3><p>Use port 6 for management. Mirror ports 4 and 5 to port 7, then connect the mini PC’s second NIC to port 7 with no IP address.</p></li>
         <li><h3>Check Security Onion</h3><p>The Manager and Searcher run separately from this kit. Join the sensor to the Manager, check its status in Grid and verify that normal lab traffic appears on the monitor interface.</p></li>
