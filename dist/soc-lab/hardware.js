@@ -148,20 +148,31 @@ function internetRouter(scene, port) {
   }
 }
 
+// Board edges, chosen so the gap around the hardware reads the same on all four sides from the
+// default camera: the back gets extra depth because the tall switch and router lean over it on screen.
+export const board = { left: -7.7, right: 5.78, back: -6.9, front: 5.02 };
+
 function makeWorkbench(scene) {
-  block(scene, metal(0x182725, .3, .76), -.76, -.22, -.31, 13.05, .38, 10.5, .12);
+  const { left, right, back, front } = board;
+  const cx = (left + right) / 2, cz = (back + front) / 2;
+  block(scene, metal(0x182725, .3, .76), cx, -.22, cz, right - left, .38, front - back, .12);
   const lineMat = new T.LineBasicMaterial({ color: 0x416255, transparent: true, opacity: .38 });
   const lines = [];
-  for (let x = -6.8; x <= 5.25; x += .6) lines.push(x, -.024, -5.24, x, -.024, 4.6);
-  for (let z = -5.24; z <= 4.65; z += .6) lines.push(-6.8, -.024, z, 5.25, -.024, z);
+  const step = .6, inset = .2;
+  const x0 = left + inset, x1 = right - inset, z0 = back + inset, z1 = front - inset;
+  // equal square cells, centred on the board
+  const nx = Math.floor((x1 - x0) / step), nz = Math.floor((z1 - z0) / step);
+  const gx = cx - nx * step / 2, gz = cz - nz * step / 2;
+  for (let i = 0; i <= nx; i++) lines.push(gx + i * step, -.024, gz, gx + i * step, -.024, gz + nz * step);
+  for (let j = 0; j <= nz; j++) lines.push(gx, -.024, gz + j * step, gx + nx * step, -.024, gz + j * step);
   const lineGeometry = new T.BufferGeometry();
   lineGeometry.setAttribute('position', new T.Float32BufferAttribute(lines, 3));
   scene.add(new T.LineSegments(lineGeometry, lineMat));
   const trim = new T.MeshBasicMaterial({ color: 0x477b63 });
-  for (const x of [-6.97, 5.45]) {
-    for (const z of [-5.38, 4.79]) {
+  for (const x of [left + .3, right - .3]) {
+    for (const z of [back + .3, front - .3]) {
       block(scene, trim, x, -.021, z, .42, .008, .035);
-      block(scene, trim, x + (x < 0 ? -.19 : .19), -.021, z + (z < 0 ? .19 : -.19), .035, .008, .42);
+      block(scene, trim, x + (x < cx ? -.19 : .19), -.021, z + (z < cz ? .19 : -.19), .035, .008, .42);
     }
   }
 }

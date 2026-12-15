@@ -260,10 +260,11 @@ button.diagram-port:hover, .diagram-port[aria-pressed=true] {
 }
 
 /* scenario effects */
+.device.is-hit { --tone: #ff5f6d !important; animation: hit .9s ease-in-out infinite; }
 .victim-hit .diagram-victim { --tone: #ff5f6d !important; animation: hit .9s ease-in-out infinite; }
 @keyframes hit { 50% { box-shadow: 0 0 0 5px rgba(255, 95, 109, .25), 0 0 30px -4px #ff5f6d; } }
 .diagram-alert {
-  position: absolute; left: 0; bottom: 1%; z-index: 4; width: min(340px, 62%); display: grid; gap: 5px; padding: 12px 14px;
+  position: absolute; left: 16px; bottom: 14px; z-index: 4; width: min(340px, 62%); display: grid; gap: 5px; padding: 12px 14px;
   border-radius: 12px; border: 1px solid #ff5f6d; background: rgba(28, 12, 15, .95);
   box-shadow: 0 0 0 4px rgba(255, 95, 109, .12), 0 16px 40px #000a;
   opacity: 0; transform: translateY(8px) scale(.97); pointer-events: none; transition: opacity .35s, transform .35s var(--ease);

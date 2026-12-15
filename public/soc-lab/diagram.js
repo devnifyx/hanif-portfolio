@@ -138,15 +138,6 @@ export function createDiagram(container, ports, choose, formatAddress) {
     sockets.set(n, socket);
   }
 
-  // simulated alert, shown in the last scenario step
-  const alert = html('div', 'diagram-alert');
-  alert.setAttribute('role', 'status');
-  alert.innerHTML = '<span class="alert-kicker"><i></i>Suricata alert · simulated</span>'
-    + '<strong>ET WEB_SERVER Possible SQL Injection Attempt UNION SELECT</strong>'
-    + '<span class="alert-meta">192.168.10.5 → 192.168.10.6:80</span>'
-    + '<span class="alert-tags"><em>web-application-attack</em><em>Severity 1</em></span>';
-  container.append(alert);
-
   // ---------- packet engine: dots travel along chains of path segments ----------
   let routes = [];
   let frame = 0;
@@ -233,13 +224,13 @@ export function createDiagram(container, ports, choose, formatAddress) {
     },
     () => {
       focus([6, 2], ['sensor', 'router']);
-      container.classList.add('show-offkit', 'show-alert');
+      container.classList.add('show-offkit');
       setRoutes([{ segments: [segment(6, true), segment('backplane'), segment(2, true), segment('offkit')], color: '#bb9aff', duration: 2600 }]);
     },
   ];
 
   function scenario(step) {
-    container.classList.remove('victim-hit', 'show-span', 'show-offkit', 'show-alert', 'is-playing');
+    container.classList.remove('victim-hit', 'show-span', 'show-offkit', 'is-playing');
     container.classList.toggle('in-scenario', step != null);
     if (step == null) {
       setRoutes([]);

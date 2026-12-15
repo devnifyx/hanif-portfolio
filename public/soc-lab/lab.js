@@ -121,7 +121,6 @@ function updateHint() {
 }
 
 function showView(view) {
-  if (view === '3d' && scenarioStep != null) stopScenario();
   mode = view;
   const is3D = view === '3d';
   $('.stage').dataset.mode = view;
@@ -132,6 +131,7 @@ function showView(view) {
   $('.views').hidden = !is3D;
   if (is3D) lab?.fit();
   syncFlow();
+  if (scenarioStep != null) runStep(scenarioStep);
   updateHint();
 }
 
@@ -238,6 +238,16 @@ traffic.onclick = () => {
 
 // ---------- attack scenario (2D) ----------
 const scenarioPanel = $('#scenario');
+{
+  const alert = document.createElement('div');
+  alert.className = 'diagram-alert';
+  alert.setAttribute('role', 'status');
+  alert.innerHTML = '<span class="alert-kicker"><i></i>Suricata alert · simulated</span>'
+    + '<strong>ET WEB_SERVER Possible SQL Injection Attempt UNION SELECT</strong>'
+    + '<span class="alert-meta">192.168.10.5 → 192.168.10.6:80</span>'
+    + '<span class="alert-tags"><em>web-application-attack</em><em>Severity 1</em></span>';
+  $('#viewport').append(alert);
+}
 const scenarioButton = $('#scenario-btn');
 const playIcon = '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
 const pauseIcon = '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>';
@@ -260,7 +270,7 @@ function goToStep(index) {
     button.classList.toggle('done', i < index);
     if (i === index) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
   });
-  diagram.scenario(index);
+  runStep(index);
   updateHint();
   clearTimeout(scenarioTimer);
   const play = $('#sc-play');
@@ -269,10 +279,17 @@ function goToStep(index) {
   if (scenarioPlaying) scenarioTimer = setTimeout(() => goToStep((index + 1) % scenarioSteps.length), index === scenarioSteps.length - 1 ? 6500 : 4600);
 }
 
+// play the step in whichever view is showing; the other view rests
+function runStep(index) {
+  const in3D = mode === '3d' && lab;
+  diagram.scenario(in3D || index == null ? null : index);
+  lab?.scenario(in3D && index != null ? index : null);
+  $('#viewport').classList.toggle('show-alert', index === scenarioSteps.length - 1);
+}
+
 function startScenario() {
   choose(null);
   setTraffic(false);
-  if (mode !== '2d') showView('2d');
   scenarioPanel.hidden = false;
   scenarioButton.setAttribute('aria-pressed', 'true');
   scenarioPlaying = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -285,7 +302,7 @@ function stopScenario() {
   scenarioPlaying = false;
   scenarioPanel.hidden = true;
   scenarioButton.setAttribute('aria-pressed', 'false');
-  diagram.scenario(null);
+  runStep(null);
   updateHint();
 }
 

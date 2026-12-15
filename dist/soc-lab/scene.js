@@ -39,8 +39,8 @@ export function createLab(canvas, labels, ports, choose, ui) {
     return { id, name, shortName, button, point: new T.Vector3(x, y, z) };
   });
 
-  const origin = new T.Vector3(-.76, .56, -.28);
-  const startAngle = -.14;
+  const origin = new T.Vector3(-.96, .56, -.94); // centre of the board
+  const startAngle = 0;
   const startElevation = .88;
   let angle = startAngle, elevation = startElevation, width = 1, height = 1;
   let playing = false, frame = 0, startTime = 0;
@@ -51,7 +51,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
 
   function position() {
     const overhead = elevation > 1.54;
-    const scale = Math.max(14.2 / width, (10.45 + Math.max(0, elevation - startElevation) * 3.3) / height);
+    const scale = Math.max(14.7 / width, (11.2 + Math.max(0, elevation - startElevation) * 3.3) / height);
     camera.right = width * scale / 2;
     camera.left = -camera.right;
     camera.top = height * scale / 2;
@@ -133,6 +133,90 @@ export function createLab(canvas, labels, ports, choose, ui) {
     }
   }
 
+  // ---------- attack scenario: packets that hop across several cables ----------
+  const linkBy = new Map(links.map(link => [link.port.number, link]));
+  const packets = [];
+  let routes = [];
+  let routeFrame = 0;
+  let routeStart = 0;
+  const seg = (n, reverse = false) => ({ curve: linkBy.get(n).curve, reverse });
+  // a short hop along the switch's front face, from one port's jack to another's
+  const across = (from, to) => {
+    const a = linkBy.get(from).curve.getPointAt(0), b = linkBy.get(to).curve.getPointAt(0);
+    return { curve: new T.LineCurve3(a.clone().setY(a.y + .1), b.clone().setY(b.y + .1)), reverse: false };
+  };
+
+  function setRoutes(list) {
+    cancelAnimationFrame(routeFrame);
+    for (const dot of packets) dot.visible = false;
+    routes = list.map((route, index) => {
+      let dot = packets[index];
+      if (!dot) {
+        dot = new T.Mesh(new T.SphereGeometry(.12, 14, 10), new T.MeshBasicMaterial());
+        scene.add(dot);
+        packets[index] = dot;
+      }
+      dot.material.color.set(route.color);
+      const lengths = route.segments.map(({ curve }) => curve.getLength());
+      return { duration: 2400, delay: 0, ...route, dot, lengths, total: lengths.reduce((x, y) => x + y, 0) };
+    });
+    if (!routes.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return render();
+    routeStart = performance.now();
+    routeFrame = requestAnimationFrame(tickRoutes);
+  }
+
+  function tickRoutes(now) {
+    for (const route of routes) {
+      const t = (((now - routeStart - route.delay) % route.duration) + route.duration) % route.duration / route.duration;
+      let distance = t * route.total;
+      let i = 0;
+      while (i < route.segments.length - 1 && distance > route.lengths[i]) distance -= route.lengths[i++];
+      const { curve, reverse } = route.segments[i];
+      const u = T.MathUtils.clamp(distance / route.lengths[i], 0, 1);
+      curve.getPointAt(reverse ? 1 - u : u, route.dot.position);
+      route.dot.visible = t > .03 && t < .97;
+    }
+    render();
+    routeFrame = requestAnimationFrame(tickRoutes);
+  }
+
+  function focus(numbers, lit) {
+    for (const marker of markers) marker.button.setAttribute('aria-pressed', lit.includes(marker.id));
+    for (const link of links) {
+      const mat = link.cable.material;
+      mat.color.set(link.port.color);
+      mat.emissive.set(0x000000);
+      if (numbers.includes(link.port.number)) mat.emissive.copy(mat.color).multiplyScalar(.5);
+      else mat.color.multiplyScalar(.19);
+    }
+  }
+
+  const scenarioSteps = [
+    { links: [4, 5], lit: ['attacker', 'victim'], routes: [
+      { segments: [seg(5, true), across(5, 4), seg(4)], color: '#ffad69', duration: 2000 }] },
+    { links: [4, 5], lit: ['attacker', 'victim'], hit: 'victim', routes: [
+      { segments: [seg(5, true), across(5, 4), seg(4)], color: '#ff5f6d', duration: 1600 },
+      { segments: [seg(5, true), across(5, 4), seg(4)], color: '#ff5f6d', duration: 1600, delay: 800 }] },
+    { links: [4, 5, 7], lit: ['sensor'], routes: [
+      { segments: [seg(5, true), across(5, 7), seg(7)], color: '#54ed88', duration: 2600 },
+      { segments: [seg(4, true), across(4, 7), seg(7)], color: '#54ed88', duration: 2600, delay: 1300 }] },
+    { links: [6, 2], lit: ['sensor', 'router'], routes: [
+      { segments: [seg(6, true), across(6, 2), seg(2)], color: '#bb9aff', duration: 2800 }] },
+  ];
+
+  function scenario(step) {
+    for (const marker of markers) marker.button.classList.remove('is-hit');
+    if (step == null) {
+      setRoutes([]);
+      highlight(selected);
+      return;
+    }
+    const config = scenarioSteps[step];
+    focus(config.links, config.lit);
+    if (config.hit) markers.find(marker => marker.id === config.hit).button.classList.add('is-hit');
+    setRoutes(config.routes);
+  }
+
   function zoom(delta) {
     camera.zoom = T.MathUtils.clamp(Math.round((camera.zoom + delta) * 10) / 10, .7, 2);
     position();
@@ -198,10 +282,11 @@ export function createLab(canvas, labels, ports, choose, ui) {
   canvas.addEventListener('webglcontextlost', () => {
     playing = false;
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(routeFrame);
     ui.fallback();
   });
   const resize = new ResizeObserver(fit);
   resize.observe(canvas.parentElement);
   fit();
-  return { highlight, flow, view, zoom, fit };
+  return { highlight, flow, view, zoom, fit, scenario };
 }
