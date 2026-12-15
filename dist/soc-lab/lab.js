@@ -47,7 +47,7 @@ const scenarioSteps = [
   { kicker: 'Recon', title: 'Attacker Pi scans the victim', text: 'The attacker (.5) runs an nmap scan against the victim (.6). Both sit on the same lab network, so the switch forwards the probes from port 05 to port 04.' },
   { kicker: 'Exploit', title: 'SQL injection against DVWA', text: 'The attacker sends a UNION SELECT payload to the DVWA login on the victim. Nothing in the lab blocks it: the goal is to see it, not stop it.' },
   { kicker: 'Mirror', title: 'The switch copies the traffic', text: 'Every frame on ports 04 and 05 is copied to port 07. The sensor’s monitor NIC has no IP address, so it listens without being reachable.' },
-  { kicker: 'Detect', title: 'Suricata raises an alert', text: 'The sensor matches the payload and raises an alert, then ships it out of the management NIC on port 06 and the uplink to the Manager.' },
+  { kicker: 'Detect', title: 'Suricata raises an alert', text: 'The sensor matches the payload and raises a Suricata alert (ET WEB_SERVER Possible SQL Injection Attempt UNION SELECT), then ships it out of the management NIC on port 06 and the uplink to the Manager. The analyst reads the alert on the laptop.' },
 ];
 let scenarioStep = null;
 let scenarioTimer = 0;

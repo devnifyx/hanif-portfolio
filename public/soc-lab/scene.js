@@ -19,7 +19,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
   const deviceLabels = [
     ['router', 'Internet router', 'Router', -5.48, .93, -5.58, colors.get(2)],
     ['switch', 'Switch', 'Switch', 0, 1.1, -4.87, '#b6c8ce'],
-    ['laptop', 'Laptop', 'Laptop', -6.5, .08, .78, colors.get(3)],
+    ['laptop', 'Laptop', 'Laptop', 6.2, .08, -1.2, colors.get(3)],
     ['victim', 'Victim Pi', 'Victim', -4.02, .08, 4.67, colors.get(4)],
     ['attacker', 'Attacker Pi', 'Attacker', -.76, .08, 4.67, colors.get(5)],
     ['sensor', 'Sensor', 'Sensor', 3.18, .08, 4.94, colors.get(7)],
@@ -40,7 +40,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
     return { id, name, shortName, button, point: new T.Vector3(x, y, z) };
   });
 
-  const origin = new T.Vector3(-.96, .56, -.94); // centre of the board
+  const origin = new T.Vector3(.4, .56, -.94); // centre of the board
   const startAngle = 0;
   const startElevation = .88;
   let angle = startAngle, elevation = startElevation, width = 1, height = 1;
@@ -52,7 +52,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
 
   function position() {
     const overhead = elevation > 1.54;
-    const scale = Math.max(14.7 / width, (11.2 + Math.max(0, elevation - startElevation) * 3.3) / height);
+    const scale = Math.max(16.6 / width, (11.2 + Math.max(0, elevation - startElevation) * 3.3) / height);
     camera.right = width * scale / 2;
     camera.left = -camera.right;
     camera.top = height * scale / 2;
@@ -201,12 +201,14 @@ export function createLab(canvas, labels, ports, choose, ui) {
     { links: [4, 5, 7], lit: ['sensor'], routes: [
       { segments: [seg(5, true), across(5, 7), seg(7)], color: '#54ed88', duration: 2600 },
       { segments: [seg(4, true), across(4, 7), seg(7)], color: '#54ed88', duration: 2600, delay: 1300 }] },
-    { links: [6, 2], lit: ['sensor', 'router'], routes: [
-      { segments: [seg(6, true), across(6, 2), seg(2)], color: '#bb9aff', duration: 2800 }] },
+    { links: [6, 2, 3], lit: ['sensor', 'router', 'laptop'], alert: true, routes: [
+      { segments: [seg(6, true), across(6, 2), seg(2)], color: '#bb9aff', duration: 2800 },
+      { segments: [seg(2, true), across(2, 3), seg(3)], color: '#f08fc0', duration: 2800, delay: 1400 }] },
   ];
 
   function scenario(step) {
     for (const marker of markers) marker.button.classList.remove('is-hit');
+    links.laptop?.setAlert(step != null && !!scenarioSteps[step].alert);
     if (step == null) {
       setRoutes([]);
       highlight(selected);

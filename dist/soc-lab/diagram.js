@@ -24,6 +24,7 @@ const extras = {
   span4: `M${socketX(4)} ${socketTop - 2} C${socketX(4)} 152 ${socketX(7)} 152 ${socketX(7)} ${socketTop - 2}`,
   span5: `M${socketX(5)} ${socketTop - 2} C${socketX(5)} 160 ${socketX(7)} 160 ${socketX(7)} ${socketTop - 2}`,
   backplane: `M${socketX(6)} ${socketBottom - 4} C${socketX(6)} 196 ${socketX(2)} 196 ${socketX(2)} ${socketTop + 4}`,
+  backplane23: `M${socketX(2)} ${socketTop + 4} C${socketX(2)} 198 ${socketX(3)} 198 ${socketX(3)} ${socketTop + 4}`,
 };
 
 function svgElement(tag, attributes) {
@@ -220,13 +221,22 @@ export function createDiagram(container, ports, choose, formatAddress) {
       ]);
     },
     () => {
-      focus([6, 2], ['sensor', 'router']);
+      focus([6, 2, 3], ['sensor', 'router', 'laptop']);
       container.classList.add('show-offkit');
-      setRoutes([{ segments: [segment(6, true), segment('backplane'), segment(2, true), segment('offkit')], color: '#bb9aff', duration: 2600 }]);
+      laptopNote('Reading the alert');
+      setRoutes([
+        { segments: [segment(6, true), segment('backplane'), segment(2, true), segment('offkit')], color: '#bb9aff', duration: 2600 },
+        { segments: [segment(2), segment('backplane23'), segment(3)], color: '#f08fc0', duration: 2600, delay: 1300 },
+      ]);
     },
   ];
+  // the laptop's caption tells what it is doing while the alert reaches it
+  const laptopSmall = nodes.find(node => node.id === 'laptop')?.button.querySelector('small');
+  const laptopIdle = laptopSmall?.textContent;
+  function laptopNote(text) { if (laptopSmall) laptopSmall.textContent = text ?? laptopIdle; }
 
   function scenario(step) {
+    laptopNote();
     container.classList.remove('victim-hit', 'show-span', 'show-offkit', 'is-playing');
     container.classList.toggle('in-scenario', step != null);
     if (step == null) {

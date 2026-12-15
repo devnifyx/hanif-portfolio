@@ -264,6 +264,8 @@ button.diagram-port:hover, .diagram-port[aria-pressed=true] {
   opacity: 0; transform: translateY(8px) scale(.97); pointer-events: none; transition: opacity .35s, transform .35s var(--ease);
 }
 .show-alert .diagram-alert { opacity: 1; transform: none; }
+/* in 3D the alert appears on the laptop's own screen, so the overlay would only hide the model */
+.stage[data-mode="3d"] .diagram-alert { display: none; }
 .alert-kicker { display: flex; align-items: center; gap: 7px; font: 600 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #ff8a94; }
 .alert-kicker i { width: 7px; height: 7px; border-radius: 50%; background: #ff5f6d; animation: ping-red 1.2s infinite; }
 @keyframes ping-red { 0% { box-shadow: 0 0 0 0 rgba(255, 95, 109, .6); } 100% { box-shadow: 0 0 0 8px rgba(255, 95, 109, 0); } }

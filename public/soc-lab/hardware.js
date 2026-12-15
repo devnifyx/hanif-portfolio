@@ -150,7 +150,7 @@ function internetRouter(scene, port) {
 
 // Board edges, chosen so the gap around the hardware reads the same on all four sides from the
 // default camera: the back gets extra depth because the tall switch and router lean over it on screen.
-export const board = { left: -7.7, right: 5.78, back: -6.9, front: 5.02 };
+export const board = { left: -7.7, right: 8.5, back: -6.9, front: 5.02 };
 
 function makeWorkbench(scene) {
   const { left, right, back, front } = board;
@@ -236,9 +236,10 @@ function sensor(scene) {
 
 
 // The admin laptop: open on the bench, screen towards the viewer, cabled into switch port 3.
-const laptopX = -6.5;
-const laptopZ = -.45;
-const laptopScale = 1.2;
+const laptopX = 6.2;
+const laptopZ = -3.2;
+const laptopScale = 2; // about the size of the mini PC
+const laptopJackX = -.9; // the Ethernet port is on the left edge, facing the switch
 
 function laptop(scene, port) {
   const body = new T.Group();
@@ -246,7 +247,7 @@ function laptop(scene, port) {
   body.userData.device = 'laptop';
   body.scale.setScalar(laptopScale);
   scene.add(body);
-  decal(scene, shadow, laptopX + .08, .005, laptopZ + .14, 3.7, 3);
+  decal(scene, shadow, laptopX + .1, .005, laptopZ + .22, 6.2, 5);
   const shell = metal(0x434e58, .5, .42);
   block(body, shell, 0, .06, 0, 1.8, .1, 1.3, .04);
   // keyboard deck: key grid and trackpad drawn on one texture
@@ -278,10 +279,10 @@ function laptop(scene, port) {
   body.add(lid);
   block(lid, shell, 0, .62, 0, 1.8, 1.24, .05, .03);
   block(lid, black, 0, .62, .03, 1.72, 1.14, .012);
-  const screen = texture(640, 400, (ctx, w, h) => {
-    ctx.fillStyle = '#09100e';
+  const drawScreen = alert => texture(640, 400, (ctx, w, h) => {
+    ctx.fillStyle = alert ? '#1a0b0e' : '#09100e';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#152019';
+    ctx.fillStyle = alert ? '#3a1218' : '#152019';
     ctx.fillRect(0, 0, w, 36);
     ['#ff6b5e', '#f5b335', '#54ed88'].forEach((color, i) => {
       ctx.fillStyle = color;
@@ -291,6 +292,25 @@ function laptop(scene, port) {
     });
     ctx.font = 'bold 21px monospace';
     ctx.textBaseline = 'middle';
+    if (alert) {
+      // large, because the whole screen is only about 140 px wide in the default view
+      ctx.fillStyle = '#ff5f6d';
+      ctx.font = 'bold 100px monospace';
+      ctx.fillText('ALERT', 24, 120, w - 48);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 58px monospace';
+      ctx.fillText('SQL INJECTION', 24, 200, w - 48);
+      ctx.fillStyle = '#ffc2c8';
+      ctx.font = 'bold 38px monospace';
+      ctx.fillText('.5 -> .6 : port 80', 24, 262, w - 48);
+      ctx.fillStyle = '#ff5f6d';
+      ctx.fillRect(24, 300, 8, 64);
+      ctx.fillStyle = '#f2dfe2';
+      ctx.font = 'bold 30px monospace';
+      ctx.fillText('SEVERITY 1', 46, 322, w - 70);
+      ctx.fillText('simulated', 46, 354, w - 70);
+      return;
+    }
     const lines = [
       ['#54ed88', 'admin@laptop:~$ ssh pi@192.168.10.6'],
       ['#8da39a', 'Connected to victim'],
@@ -307,15 +327,23 @@ function laptop(scene, port) {
     ctx.font = 'bold 20px monospace';
     ctx.fillText('SOC console · 192.168.10.2', 40, h - 41, w - 60);
   });
-  const face = mesh(lid, new T.PlaneGeometry(1.62, 1.02), new T.MeshBasicMaterial({ map: screen }), 0, .62, .04);
+  const normalScreen = drawScreen(false);
+  const alertScreen = drawScreen(true);
+  const face = mesh(lid, new T.PlaneGeometry(1.62, 1.02), new T.MeshBasicMaterial({ map: normalScreen }), 0, .62, .04);
   face.userData.device = 'laptop';
-  // Ethernet port on the right edge, facing the switch
+  // Ethernet port on the left edge, facing the switch
   const side = new T.Group();
-  side.position.set(.9, .06, 0);
-  side.rotation.y = Math.PI / 2;
+  side.position.set(laptopJackX, .06, 0);
+  side.rotation.y = -Math.PI / 2;
   side.scale.setScalar(.3);
   body.add(side);
   jack(side, 0, 0, 0, 1, true);
+  return {
+    setAlert(on) { // the screen switches to the alert the analyst is reading
+      face.material.map = on ? alertScreen : normalScreen;
+      face.material.needsUpdate = true;
+    },
+  };
 }
 
 export function buildHardware(scene, ports) {
@@ -325,9 +353,9 @@ export function buildHardware(scene, ports) {
   pi(scene, 'victim', -3.88);
   pi(scene, 'attacker', -.95);
   sensor(scene);
-  laptop(scene, ports.find(port => port.device === 'laptop'));
+  const laptopApi = laptop(scene, ports.find(port => port.device === 'laptop'));
   const ends = new Map([[4, [-3.32, .48]], [5, [-.39, .48]], [6, [2.32, .6]], [7, [3.98, .6]]]);
-  return ports.map(port => {
+  const links = ports.map(port => {
     const x = portX(port.number);
     const start = new T.Vector3(x, .56, switchFront + .21);
     let curve;
@@ -342,11 +370,13 @@ export function buildHardware(scene, ports) {
     } else if (port.device === 'laptop') {
       curve = new T.CatmullRomCurve3([
         start,
-        new T.Vector3(x - .06, .5, -.55),
-        new T.Vector3(-1.4, .32, laptopZ),
-        new T.Vector3(-3, .16, laptopZ + .02),
-        new T.Vector3(-4.6, .11, laptopZ),
-        new T.Vector3(laptopX + 1.3, .1, laptopZ),
+        new T.Vector3(x - .04, .42, -.8),
+        new T.Vector3(x + .5, .16, -.38), // passes under the cables of ports 4 to 7
+        new T.Vector3(1.6, .11, -.34),
+        new T.Vector3(3.3, .1, -.5),
+        new T.Vector3(3.85, .1, -1.5),
+        new T.Vector3(3.9, .1, laptopZ),
+        new T.Vector3(laptopX + laptopJackX * laptopScale - .12, .1, laptopZ),
       ]);
     } else {
       const [end, height] = ends.get(port.number);
@@ -367,4 +397,6 @@ export function buildHardware(scene, ports) {
     pulse.visible = false;
     return { port, cable, curve, pulse };
   });
+  links.laptop = laptopApi;
+  return links;
 }
