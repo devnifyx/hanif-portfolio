@@ -29,8 +29,8 @@ export function Hero() {
       aria-labelledby="hero-heading"
       onPointerMove={e => {
         const r = e.currentTarget.getBoundingClientRect();
-        glow.current?.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        glow.current?.style.setProperty('--my', `${e.clientY - r.top}px`);
+        glow.current?.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+        glow.current?.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
       }}
     >
       <div className="hero-bg" ref={glow} aria-hidden="true">

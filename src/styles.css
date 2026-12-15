@@ -115,7 +115,7 @@ a.tag-chip:hover { background: var(--a20); }
 .site-header.is-scrolled::before { background: rgba(14, 17, 19, .78); backdrop-filter: blur(14px); }
 .scroll-progress { position: absolute; left: 0; top: 0; height: 2px; width: 100%; transform-origin: left; background: linear-gradient(90deg, var(--deep), var(--accent)); box-shadow: 0 0 10px var(--accent); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--pad-r) 14px 36px; max-width: 1600px; margin: 0 auto; }
-.brand { display: flex; align-items: center; gap: 14px; font: 500 14px var(--display); letter-spacing: .02em; }
+.brand { display: flex; align-items: center; gap: 14px; font: 500 14px var(--display); letter-spacing: .02em; white-space: nowrap; }
 .brand-logo { filter: drop-shadow(0 0 8px var(--a20)); }
 .site-menu { display: flex; gap: clamp(14px, 2vw, 30px); }
 .site-menu a {
@@ -138,7 +138,7 @@ a.tag-chip:hover { background: var(--a20); }
 .rail-line { width: 1px; height: 90px; background: linear-gradient(var(--line-2), transparent); }
 
 /* ---------- hero ---------- */
-.hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 110px var(--pad-r) 70px var(--pad-l); overflow: hidden; }
+.hero { position: relative; min-height: calc(100vh / var(--z)); display: flex; flex-direction: column; justify-content: center; padding: 110px var(--pad-r) 70px var(--pad-l); overflow: hidden; }
 .hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none;
   --mx: 70%; --my: 30%;
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
@@ -224,7 +224,7 @@ a.tag-chip:hover { background: var(--a20); }
 @keyframes bob { 50% { transform: translateY(4px); } }
 
 /* ---------- section scaffolding ---------- */
-.sec { position: relative; max-width: 1500px; margin: 0 auto; padding: 96px var(--pad-r) 96px var(--pad-l); scroll-margin-top: 20px; }
+.sec { --sec-pad: 96px; position: relative; max-width: 1500px; margin: 0 auto; padding: var(--sec-pad) var(--pad-r) var(--sec-pad) var(--pad-l); scroll-margin-top: calc(36px - var(--sec-pad)); }
 .sec-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding-bottom: 18px; margin-bottom: 40px; }
 .sec-head-left { display: flex; align-items: center; gap: 16px; }
 .sec-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); box-shadow: 0 0 14px var(--a20), inset 0 0 10px var(--a10); }
@@ -585,6 +585,15 @@ a.id-item:hover { background: var(--a10); }
 @keyframes blinkA { 50% { opacity: .35; } }
 .robot-bubble { pointer-events: auto; max-width: 230px; padding: 10px 14px; border-radius: 12px 12px 2px 12px; border: 1px solid var(--accent); background: rgba(10, 14, 12, .92); font: 500 12px/1.5 var(--mono); color: var(--fg); box-shadow: 0 0 20px rgba(57, 231, 95, .25); animation: swapIn .3s; }
 
+/* ---------- large monitors: scale the whole layout so it fills QHD / 4K screens like it does a laptop ---------- */
+:root { --z: 1; }
+html { zoom: var(--z); }
+/* width AND height must both be large, so ultrawides (3440×1440) and short windows don't over-scale */
+@media (min-width: 1880px) and (min-height: 900px) { :root { --z: 1.15; } }
+@media (min-width: 2200px) and (min-height: 1200px) { :root { --z: 1.3; } }
+@media (min-width: 2800px) and (min-height: 1600px) { :root { --z: 1.6; } }
+@media (min-width: 3400px) and (min-height: 1900px) { :root { --z: 1.95; } }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1200px) {
   .about-grid { grid-template-columns: 1fr 1fr; }
@@ -597,6 +606,11 @@ a.id-item:hover { background: var(--a10); }
   .domain-track { grid-template-columns: repeat(5, minmax(120px, 1fr)); overflow-x: auto; padding: 6px; }
   .edu-card { grid-template-columns: 1.4fr 1fr; }
   .edu-img { display: none; }
+}
+/* small laptops / iPad Pro: full nav still shows, so give it the room the name would take */
+@media (min-width: 981px) and (max-width: 1180px) {
+  .brand-name { display: none; }
+  .site-menu a { letter-spacing: .14em; }
 }
 @media (max-width: 980px) {
   .site-menu { position: fixed; inset: 69px 0 0; flex-direction: column; gap: 0; padding: 20px 28px; background: rgba(14, 17, 19, .97); backdrop-filter: blur(14px); transform: translateY(-10px); opacity: 0; visibility: hidden; transition: transform .3s, opacity .3s, visibility .3s; }
@@ -656,7 +670,7 @@ a.id-item:hover { background: var(--a10); }
   .deck-cards { height: 90px; }
   .deck-main { transform: none; }
   .robot svg { width: 72px; height: 66px; }
-  .sec { padding-top: 72px; padding-bottom: 72px; }
+  .sec { --sec-pad: 72px; }
   .sec-stripes { display: none; }
   .email-card { flex-wrap: wrap; }
   .email-text { flex-basis: calc(100% - 60px); }
@@ -668,6 +682,18 @@ a.id-item:hover { background: var(--a10); }
   .float-chip { display: none; }
 }
 
+@media (hover: none) {
+  .term-fab kbd { display: none; }
+}
+@media (max-width: 680px) {
+  .site-footer { padding: 22px var(--pad-l) 86px; flex-direction: column; }
+}
+@media (max-width: 420px) {
+  .xp-pipe-head { flex-wrap: wrap; row-gap: 10px; }
+  .hero-inner > * { min-width: 0; }
+  .hero-title { font-size: min(44px, 11.2vw); }
+  .hero-kicker { letter-spacing: .22em; gap: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
@@ -689,7 +715,7 @@ a.id-item:hover { background: var(--a10); }
   background: rgba(5, 8, 7, .62); backdrop-filter: blur(6px); animation: term-fade .25s ease-out;
 }
 .term {
-  width: min(760px, 100%); height: min(500px, 78vh); display: flex; flex-direction: column;
+  width: min(760px, 100%); height: min(500px, calc(78vh / var(--z))); display: flex; flex-direction: column;
   border-radius: 14px; overflow: hidden; border: 1px solid var(--a35);
   background: linear-gradient(160deg, rgba(57, 231, 95, .06), transparent 40%), #0a0e0f;
   box-shadow: 0 30px 90px rgba(0, 0, 0, .7), 0 0 60px rgba(57, 231, 95, .12);

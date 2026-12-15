@@ -206,8 +206,10 @@ function layout() {
   const small = mobile.matches
   const s = stations[active]
   const wideShort = height <= 580 && width > height
-  const top = wideShort ? 49 : small ? 67 : 72
-  const bottom = wideShort ? 54 : small ? 110 : 115
+  // header/footer are zoomed on large monitors (office.css), so their reserved space grows with them
+  const ui = parseFloat(getComputedStyle($('header')).zoom) || 1
+  const top = (wideShort ? 49 : small ? 67 : 72) * ui
+  const bottom = (wideShort ? 54 : small ? 110 : 115) * ui
   const side = s && !small ? panel.getBoundingClientRect().right : 0
   const end = s && small ? panel.getBoundingClientRect().top : height - bottom
   const h = Math.max(120, end - top)

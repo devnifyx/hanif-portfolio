@@ -38,6 +38,11 @@ function Globe() {
   useEffect(() => {
     const c = canvas.current!;
     const ctx = c.getContext('2d')!;
+    // Large monitors zoom the page (see --z in styles.css); draw the canvas at that density so it stays sharp.
+    let pageZoom = 1;
+    const readZoom = () => { pageZoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1; };
+    readZoom();
+    addEventListener('resize', readZoom);
     const N = 3200;
     const pts: { v: [number, number, number]; land: boolean }[] = [];
     const golden = Math.PI * (3 - Math.sqrt(5));
@@ -74,7 +79,7 @@ function Globe() {
     c.addEventListener('pointercancel', up);
 
     function draw(now: number) {
-      const dpr = Math.min(devicePixelRatio, 2);
+      const dpr = Math.min(devicePixelRatio * pageZoom, 3);
       const w = c.clientWidth, h = c.clientHeight;
       if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -206,6 +211,7 @@ function Globe() {
       cancelAnimationFrame(raf); io.disconnect();
       c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move);
       c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up);
+      removeEventListener('resize', readZoom);
     };
   }, []);
 
