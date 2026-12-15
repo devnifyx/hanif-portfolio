@@ -76,12 +76,12 @@ export function Hero() {
             onPointerLeave={e => { if (e.pointerType === 'mouse') setAvatar(false); }}
             onPointerUp={e => { if (e.pointerType !== 'mouse') setAvatar(a => !a); }}
           >
-            <img className="p-photo" src="/assets/hanif-opensoc.webp" alt="Muhammad Hanif" width="960" height="1200" fetchPriority="high" />
-            <img className="p-avatar" src="/assets/hanif-analyst.webp" alt="" width="800" height="1000" decoding="async" />
+            <img className="p-photo" src="/assets/hanif-analyst.webp" alt="" width="800" height="1000" fetchPriority="high" />
+            <img className="p-avatar" src="/assets/hanif-opensoc.webp" alt="Muhammad Hanif" width="960" height="1200" decoding="async" />
             <span className="p-wipe" aria-hidden="true" />
             <span className="p-scan" aria-hidden="true" />
             <span className="p-switch" aria-hidden="true">
-              <ScanFace size={14} /> {avatar ? 'ANALYST MODE' : 'HOVER TO SCAN'}
+              <ScanFace size={14} /> {avatar ? 'IDENTITY REVEALED' : 'HOVER TO SCAN'}
             </span>
             <figcaption>
               <span>{profile.short} · 2026</span>
