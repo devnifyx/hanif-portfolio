@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1011">
-  <title>SOC Setup · OpenSOC Lab · Muhammad Hanif</title>
-  <meta name="description" content="Explore Muhammad Hanif’s OpenSOC workshop setup in 2D and 3D, from the internet gateway to the Raspberry Pis and Security Onion sensor.">
+  <title>SOC Setup · SOC Lab · Muhammad Hanif</title>
+  <meta name="description" content="Explore Muhammad Hanif’s SOC lab setup in 2D and 3D, from the internet gateway to the Raspberry Pis and a network monitoring sensor.">
   <link rel="icon" href="/assets/kubus-zamrud.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
   <header>
     <a class="back" href="/#work">
       <img src="/assets/kubus-zamrud.svg" width="32" height="32" alt="">
-      <span class="crumb"><span class="crumb-back">← Projects</span><span class="crumb-sep">/</span><span class="crumb-here">OpenSOC Lab</span></span>
+      <span class="crumb"><span class="crumb-back">← Projects</span><span class="crumb-sep">/</span><span class="crumb-here">SOC Lab</span></span>
     </a>
     <div class="group">
       <span class="online"><i></i>Interactive model</span>
@@ -31,7 +31,7 @@
         <h1>SOC <em>Setup</em></h1>
         <p class="lead">A SOC setup scenario from the internet gateway to the monitoring sensor.</p>
         <ul class="chips" aria-label="Technologies">
-          <li>Security Onion</li><li>Port mirroring (SPAN)</li><li>Managed switch</li><li>Raspberry Pi</li><li>DVWA</li>
+          <li>Network monitoring</li><li>Port mirroring (SPAN)</li><li>Managed switch</li><li>Raspberry Pi</li><li>DVWA</li>
         </ul>
       </div>
       <dl class="glance" aria-label="Lab at a glance">
@@ -146,8 +146,8 @@
             <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#shield-check"/></svg></span>
             <span class="step-label">Step 04</span>
           </div>
-          <h3>Check Security Onion</h3><p>The Manager and Searcher run separately from this kit. Join the sensor to the Manager, check its status in Grid and verify that normal lab traffic appears on the monitor interface.</p>
-          <div class="facts"><span>Grid status</span><span>Monitor NIC</span></div>
+          <h3>Check the monitoring platform</h3><p>The Manager and Searcher run separately from this kit (Security Onion in this lab). Join the sensor to the Manager, check its status and verify that normal lab traffic appears on the monitor interface. Mirrored traffic suits any network monitoring tool; host-based tools such as Wazuh collect from agents instead.</p>
+          <div class="facts"><span>Sensor status</span><span>Monitor NIC</span></div>
         </li>
       </ol>
       <details open>

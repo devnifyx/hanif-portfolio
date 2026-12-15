@@ -1,4 +1,4 @@
-// 2D topology: router + off-kit Security Onion on top, an 8-port switch faceplate in the middle,
+// 2D topology: router + off-kit monitoring grid on top, an 8-port switch faceplate in the middle,
 // the two Pis and the dual-NIC sensor below. Coordinates are in a 600 × 400 space; HTML parts are
 // placed by percentage so they stay crisp, the SVG wires stretch with the container.
 const width = 600;
@@ -64,7 +64,7 @@ export function createDiagram(container, ports, choose, formatAddress) {
   // decorative frames: off-kit Security Onion and the reserved laptop pool
   const offkit = html('div', 'diagram-offkit');
   const offkitLabel = html('span', 'offkit-label');
-  offkitLabel.append(html('span', 'lg', 'Security Onion · '), 'off-kit');
+  offkitLabel.append(html('span', 'lg', 'Monitoring grid · '), 'off-kit');
   offkit.append(offkitLabel);
   const manager = html('span', 'offkit-node', null);
   manager.append(html('strong', null, 'Manager'), html('small', null, '.2'));

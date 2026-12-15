@@ -20,7 +20,7 @@ const ports = [
   {
     number: 6, name: 'Sensor · Management', color: '#bb9aff', host: 4, device: 'sensor',
     title: 'Mini PC · Management NIC',
-    text: 'Use the first Ethernet interface to join the Security Onion grid. Give this interface the sensor’s static address and use the lab gateway to reach the Manager.',
+    text: 'Use the first Ethernet interface to join the monitoring grid (Security Onion in this lab). Give this interface the sensor’s static address and use the lab gateway to reach the Manager.',
   },
   {
     number: 7, name: 'Sensor · Monitor', color: '#54ed88', device: 'sensor',
@@ -42,7 +42,7 @@ const scenarioSteps = [
   { kicker: 'Recon', title: 'Attacker Pi scans the victim', text: 'The attacker (.5) runs an nmap scan against the victim (.6). Both sit on VLAN 10, so the switch forwards the probes from port 05 to port 04.' },
   { kicker: 'Exploit', title: 'SQL injection against DVWA', text: 'The attacker sends a UNION SELECT payload to the DVWA login on the victim. Nothing in the lab blocks it: the goal is to see it, not stop it.' },
   { kicker: 'Mirror', title: 'The switch copies the traffic', text: 'Every frame on ports 04 and 05 is copied to port 07. The sensor’s monitor NIC has no IP address, so it listens without being reachable.' },
-  { kicker: 'Detect', title: 'Suricata raises an alert', text: 'The sensor matches the payload and raises an alert, then ships it out of the management NIC on port 06 and the uplink to the Security Onion Manager.' },
+  { kicker: 'Detect', title: 'Suricata raises an alert', text: 'The sensor matches the payload and raises an alert, then ships it out of the management NIC on port 06 and the uplink to the Manager.' },
 ];
 let scenarioStep = null;
 let scenarioTimer = 0;
@@ -172,8 +172,8 @@ function addressPlan() {
   // sorted by address, so the list reads like the subnet map above it
   const hosts = [
     { name: router.addressName, ip: '.1', port: 'Port 02', role: 'Gateway', tone: router.color },
-    { name: 'Manager', ip: '.2', port: 'Off-kit', role: 'Grid', tone: grey },
-    { name: 'Searcher', ip: '.3', port: 'Off-kit', role: 'Grid', tone: grey },
+    { name: 'Manager', ip: '.2', port: 'Off-kit', role: 'Monitoring', tone: grey },
+    { name: 'Searcher', ip: '.3', port: 'Off-kit', role: 'Monitoring', tone: grey },
     { name: management.name, ip: '.' + management.host, port: 'Port 06', role: 'Static', tone: management.color },
     { name: attacker.name, ip: '.' + attacker.host, port: 'Port 05', role: 'Lab host', tone: attacker.color },
     { name: victim.name, ip: '.' + victim.host, port: 'Port 04', role: 'Lab host', tone: victim.color },
