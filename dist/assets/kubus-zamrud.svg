@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="115 106 1024 1024">
+  <title>Muhammad Hanif • Kubus Zamrud</title>
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#90f9bf"/>
+      <stop offset=".65" stop-color="#33fc77"/>
+      <stop offset="1" stop-color="#2bf46a"/>
+    </linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="405" y1="455" x2="680" y2="958">
+      <stop stop-color="#00f993"/>
+      <stop offset=".04" stop-color="#00d787"/>
+      <stop offset=".6" stop-color="#009564"/>
+      <stop offset="1" stop-color="#008c60"/>
+    </linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="685" y1="523" x2="879" y2="1019">
+      <stop stop-color="#83fa37"/>
+      <stop offset=".38" stop-color="#39f936"/>
+      <stop offset=".75" stop-color="#00c33d"/>
+      <stop offset="1" stop-color="#00a74a"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#top)" d="M199 377 627 126 1046 377 839 497V406L627 285 199 536Z"/>
+  <path fill="url(#left)" d="M199 581 626 332V480L330 645V852L608 1021 609 1107 199 866Z"/>
+  <path fill="url(#right)" d="M764 582 1055 406V859L642 1110 641 997 371 833V679L718 878 926 754V646L764 738Z"/>
+  <path fill="#fff" d="M627 524 718 578 627 631 536 578Z"/>
+  <path fill="#bdfbdc" d="M532 592 620 643V747L532 696Z"/>
+  <path fill="#65e69e" d="M634 643 722 592V696L634 747Z"/>
+</svg>

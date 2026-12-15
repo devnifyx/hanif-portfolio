@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#82ffad" stop-opacity=".95"/>
+      <stop offset=".13" stop-color="#4afa83" stop-opacity=".52"/>
+      <stop offset=".4" stop-color="#23e961" stop-opacity=".13"/>
+      <stop offset="1" stop-color="#15de5c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="copper" x1="0" x2="1">
+      <stop stop-color="#207345" stop-opacity=".25"/>
+      <stop offset=".26" stop-color="#5dda90" stop-opacity=".44"/>
+      <stop offset=".64" stop-color="#41c878" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#2a8e56" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="0" x2="1">
+      <stop stop-color="#35e57d" stop-opacity="0"/>
+      <stop offset=".27" stop-color="#36e975" stop-opacity=".63"/>
+      <stop offset=".54" stop-color="#87ffad"/>
+      <stop offset="1" stop-color="#39e75f" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="pads" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.35" fill="#66cb8b" opacity=".46"/>
+    </pattern>
+    <pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M48 0 0 48 48 96 96 48Z" fill="none" stroke="#5dea88" stroke-opacity=".044"/>
+      <path d="M44 0h8M48 0v4M48 96v-4M0 48h4M96 48h-4" stroke="#7dfc9c" stroke-opacity=".22"/>
+    </pattern>
+    <g id="via">
+      <circle r="4" fill="#0c1714" stroke="#53b678" stroke-width="1.3"/>
+      <circle r="1.25" fill="#77da96"/>
+    </g>
+    <g id="led">
+      <circle r="35" fill="url(#light)"/>
+      <circle r="7" fill="none" stroke="#60ff95" stroke-opacity=".45"/>
+      <circle r="3" fill="#acffbf"/>
+    </g>
+    <g id="chip" fill="none" stroke="#478564" stroke-width="1.5">
+      <rect x="-45" y="-45" width="90" height="90" rx="4" stroke-dasharray="2 6" stroke-width="9"/>
+      <rect x="-40" y="-40" width="80" height="80" rx="3" fill="#0d1b16"/>
+      <path d="M-30-18-18-30H30V30H-30Z" fill="url(#pads)"/>
+      <circle cx="-31" cy="-31" r="2.5" fill="#78c094" stroke="none"/>
+    </g>
+    <!-- A bank of parallel traces with staggered turns and plated through-holes. -->
+    <g id="board">
+      <g fill="none" stroke="url(#copper)" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M-20 134H87l62 62h145l65 65h294M-20 146H82l62 62h145l65 65h299M-20 158H77l62 62h145l65 65h304"/>
+        <path d="M-20 171h92l62 62h122M-20 183h87l62 62h61l104 104h180M-20 195h82l62 62h50l104 104h199"/>
+        <path d="M-20 211h72l64 64h42l67 67v57l92 92h197M-20 223h67l64 64h42l60 60v57l99 99h202"/>
+        <path d="M-20 235h62l64 64h42l53 53v57l106 106h213M-20 247h57l62 62v71l-56 56v116l-63 63"/>
+        <path d="M-20 268h50l54 54v53l-56 56v116l-48 48M-20 280h45l47 47v43l-56 56v95"/>
+        <path d="M-20 342h48v36l-48 48M-20 354h36v19l-36 36"/>
+        <path d="M122 385v-62h15l39 39v76l101 101h314M137 367v24l-80 80v125l-77 77"/>
+        <path d="M-20 691l89-89V476l42-42M-20 709 81 608V508l52-52v-25M-20 727 93 614v-92l42-42"/>
+        <path d="M-20 747 106 621v-49l76-76M-20 767l139-139v-50l73-73M-20 785l152-152v-49l70-70"/>
+        <path d="M-20 805 148 637h107l60-60h244M-20 823l174-174h106l60-60h239M-20 841l180-180h105l60-60h230"/>
+        <path d="M-20 859l186-186h104l60-60h242M-20 877l192-192h103l60-60h296"/>
+        <path d="M121 922V820l111-111h77l58-58h390M133 922v-97l104-104h77l58-58h365M145 922v-92l97-97h77l58-58h369"/>
+        <path d="M157 922v-87l90-90h77l58-58h351M169 922v-82l83-83h77l58-58h346"/>
+        <path d="M194 920v-69l73-73h84l54-54h165M216 920v-71l49-49h95l57-57h161"/>
+        <path d="M254 920v-63l34-34h96l46-46h212M307 920v-49l24-24h82l50-50h166"/>
+        <path d="M362 920v-29l21-21h50l51-51h152M392 920l17-17h43l44-44h135"/>
+        <path d="M76-20v75l114 114h127l66 66h218M88-20v70l106 106h128l66 66h213M100-20v65l99 99h128l66 66h208"/>
+        <path d="M186-20v76l65 65h88l62 62h164M198-20v71l58 58h88l62 62h180"/>
+        <path d="M327-20v68l100 100h179M342-20v63l90 90h174M357-20v58l80 80h169"/>
+      </g>
+      <g opacity=".75">
+        <use xlink:href="#via" x="256" y="233"/><use xlink:href="#via" x="190" y="245"/>
+        <use xlink:href="#via" x="122" y="385"/><use xlink:href="#via" x="137" y="367"/>
+        <use xlink:href="#via" x="16" y="521"/><use xlink:href="#via" x="111" y="434"/>
+        <use xlink:href="#via" x="133" y="431"/><use xlink:href="#via" x="135" y="480"/>
+        <use xlink:href="#via" x="182" y="496"/><use xlink:href="#via" x="192" y="505"/>
+        <use xlink:href="#via" x="202" y="514"/><use xlink:href="#via" x="324" y="745"/>
+        <use xlink:href="#via" x="351" y="778"/><use xlink:href="#via" x="384" y="823"/>
+        <use xlink:href="#via" x="413" y="847"/><use xlink:href="#via" x="433" y="870"/>
+        <use xlink:href="#via" x="339" y="121"/><use xlink:href="#via" x="388" y="222"/>
+      </g>
+      <rect x="29" y="304" width="21" height="40" fill="url(#pads)"/>
+      <rect x="274" y="265" width="39" height="39" fill="url(#pads)"/>
+      <rect x="214" y="703" width="60" height="19" fill="url(#pads)"/>
+      <rect x="275" y="844" width="20" height="40" fill="url(#pads)"/>
+      <use xlink:href="#chip" transform="translate(179 588) scale(.81)" opacity=".52"/>
+      <use xlink:href="#chip" transform="translate(279 158) scale(.53)" opacity=".58"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <use xlink:href="#board"/>
+  <use xlink:href="#board" transform="rotate(180 800 450)"/>
+  <g fill="none" stroke="url(#signal)" stroke-width="2.2">
+    <path d="M20 146h62l62 62h145l65 65h36"/>
+    <path d="M-20 709 81 608V508l52-52"/>
+    <path d="M39 764l115-115h106l60-60h53"/>
+    <path d="M174 823l78-66h77l58-58h83"/>
+    <path d="M1201 203h66l58-58h103l96-96"/>
+    <path d="M1220 297h55l60-58h105l95-95"/>
+    <path d="M1398 548v-57l-106-106h-75"/>
+    <path d="M1337 655h134l62 62h87"/>
+  </g>
+  <use xlink:href="#led" x="144" y="208"/>
+  <use xlink:href="#led" x="81" y="508"/>
+  <use xlink:href="#led" x="154" y="649"/>
+  <use xlink:href="#led" x="329" y="757"/>
+  <use xlink:href="#led" x="1325" y="145"/>
+  <use xlink:href="#led" x="1440" y="239"/>
+  <use xlink:href="#led" x="1398" y="491"/>
+  <use xlink:href="#led" x="1471" y="655"/>
+</svg>

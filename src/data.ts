@@ -249,6 +249,7 @@ export const projects: Project[] = [
     summary: 'A Windows-native desktop workbench for authorized penetration testing and security auditing. It brings reconnaissance, exploitation, forensics, and reporting into one workspace, backed by an encrypted local database and a tamper-evident audit log, with every active scan gated by an explicit, logged authorization.',
     capabilities: ['16 red & blue team modules', 'Docker-sandboxed risky tooling', 'Hash-chained audit log', 'PANIC emergency teardown'],
     tools: ['Electron', 'React', 'TypeScript', 'Python', 'SQLCipher', 'Docker'],
+    tour: '/phantom-tour.html',
   },
   {
     title: 'BaeSpy',
