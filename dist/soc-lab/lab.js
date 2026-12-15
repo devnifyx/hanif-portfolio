@@ -5,7 +5,7 @@ const ports = [
     number: 2, name: 'Internet router', color: '#ffd86e', host: 1, device: 'router',
     addressName: 'Router · Default gateway',
     title: 'Internet uplink · Default gateway',
-    text: 'Connect the router’s WAN port to your internet connection and its LAN port to switch port 2. Its LAN address is the default gateway for VLAN 10. Keep inbound internet traffic blocked.',
+    text: 'Connect the router’s WAN port to your internet connection and its LAN port to switch port 2. Its LAN address is the default gateway for the lab. Keep inbound internet traffic blocked.',
   },
   {
     number: 4, name: 'Victim Pi', color: '#64c4ff', host: 6, device: 'victim',
@@ -39,7 +39,7 @@ const formatAddress = port => port.host ? base + port.host : 'Mirror · No IP';
 let mode = '3d';
 let selected = null;
 const scenarioSteps = [
-  { kicker: 'Recon', title: 'Attacker Pi scans the victim', text: 'The attacker (.5) runs an nmap scan against the victim (.6). Both sit on VLAN 10, so the switch forwards the probes from port 05 to port 04.' },
+  { kicker: 'Recon', title: 'Attacker Pi scans the victim', text: 'The attacker (.5) runs an nmap scan against the victim (.6). Both sit on the same lab network, so the switch forwards the probes from port 05 to port 04.' },
   { kicker: 'Exploit', title: 'SQL injection against DVWA', text: 'The attacker sends a UNION SELECT payload to the DVWA login on the victim. Nothing in the lab blocks it: the goal is to see it, not stop it.' },
   { kicker: 'Mirror', title: 'The switch copies the traffic', text: 'Every frame on ports 04 and 05 is copied to port 07. The sensor’s monitor NIC has no IP address, so it listens without being reachable.' },
   { kicker: 'Detect', title: 'Suricata raises an alert', text: 'The sensor matches the payload and raises an alert, then ships it out of the management NIC on port 06 and the uplink to the Manager.' },
@@ -147,7 +147,7 @@ function choose(port) {
   detail.style.setProperty('--detail-tone', port?.color ?? 'var(--green)');
   const route = port
     ? (port.number === 7 ? 'Ports 04 + 05 → Port 07' : 'Port ' + String(port.number).padStart(2, '0') + (port.number === 4 || port.number === 5 ? ' · mirrored to 07' : ''))
-    : 'VLAN 10 · 192.168.10.0/24';
+    : 'Lab network · 192.168.10.0/24';
   const tag = element('span', route);
   tag.className = 'route';
   detail.replaceChildren(

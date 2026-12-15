@@ -20,8 +20,7 @@
     </a>
     <div class="group">
       <span class="online"><i></i>Interactive model</span>
-      <span id="vlan">VLAN 10</span>
-      <span>Group 1</span>
+      <span id="net">192.168.10.0/24</span>
     </div>
   </header>
   <main>
@@ -122,8 +121,8 @@
             <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#globe"/></svg></span>
             <span class="step-label">Step 01</span>
           </div>
-          <h3>Connect the internet gateway</h3><p>Connect the router’s WAN port to your internet connection and its LAN port to switch port 2 on <b>VLAN 10</b>. Reserve ports 3 and 8 for laptops.</p>
-          <div class="facts"><span>WAN → LAN</span><span>Port 02</span><span>VLAN 10</span></div>
+          <h3>Connect the internet gateway</h3><p>Connect the router’s WAN port to your internet connection and its LAN port to switch port 2. Reserve ports 3 and 8 for laptops.</p>
+          <div class="facts"><span>WAN → LAN</span><span>Port 02</span><span>Gateway .1</span></div>
         </li>
         <li style="--tone: #64c4ff">
           <span class="step-num" aria-hidden="true">02</span>
@@ -131,7 +130,7 @@
             <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#cpu"/></svg></span>
             <span class="step-label">Step 02</span>
           </div>
-          <h3>Connect the two Pis</h3><p>Keep both Raspberry Pis on the isolated lab VLAN. Connect the victim to port 4 and the traffic source to port 5.</p>
+          <h3>Connect the two Pis</h3><p>Keep both Raspberry Pis on the isolated lab network. Connect the victim to port 4 and the traffic source to port 5.</p>
           <div class="facts"><span>Port 04 · Victim</span><span>Port 05 · Attacker</span></div>
         </li>
         <li style="--tone: #bb9aff">

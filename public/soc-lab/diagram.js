@@ -86,7 +86,7 @@ export function createDiagram(container, ports, choose, formatAddress) {
   // nodes
   const nodes = [
     ['router', 'Internet router', 'Gateway · ' + formatAddress(byNumber.get(2)), socketX(2), 78],
-    ['switch', 'Managed switch', 'VLAN 10 · 8 ports', 300, 192],
+    ['switch', 'Managed switch', '8 ports', 300, 192],
     ['victim', 'Victim Pi', 'DVWA · ' + formatAddress(byNumber.get(4)), 110, 340],
     ['attacker', 'Attacker Pi', 'Raspberry Pi · ' + formatAddress(byNumber.get(5)), 300, 340],
     ['sensor', 'Sensor', 'mgmt .4 · monitor no IP', 499, 340],

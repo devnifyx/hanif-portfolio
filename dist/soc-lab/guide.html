@@ -39,7 +39,7 @@
       <dl class="glance" aria-label="Guide at a glance">
         <div><dt>Devices</dt><dd>5</dd></div>
         <div><dt>Switch ports</dt><dd>8</dd></div>
-        <div><dt>VLAN</dt><dd>10</dd></div>
+        <div><dt>Mirrored ports</dt><dd>4 &amp; 5 <small>→ 7</small></dd></div>
         <div><dt>Subnet</dt><dd class="mono">/24</dd></div>
       </dl>
     </div>
@@ -94,7 +94,7 @@
               <thead><tr><th>Item</th><th>Qty</th><th>Notes</th></tr></thead>
               <tbody>
                 <tr><td>Internet router (gateway)</td><td>1</td><td>Any router with a DHCP server. You will set its LAN address to <code>192.168.10.1</code>.</td></tr>
-                <tr><td>Managed switch, 8 ports</td><td>1</td><td>Must support <strong>VLANs and port mirroring (SPAN)</strong>. An unmanaged switch cannot copy traffic.</td></tr>
+                <tr><td>Managed switch, 8 ports</td><td>1</td><td>Must support <strong>port mirroring (SPAN)</strong>. An unmanaged switch cannot copy traffic.</td></tr>
                 <tr><td>Raspberry Pi</td><td>2</td><td>4 GB or more is comfortable. Each needs a power supply and a microSD card (16 GB or more).</td></tr>
                 <tr><td>Mini PC with two network interfaces</td><td>1</td><td>One NIC for management, one for passive monitoring. A USB Ethernet adapter works as the second NIC.</td></tr>
                 <tr><td>Monitoring manager (off-kit)</td><td>1</td><td>A separate PC or virtual machine that runs the platform’s Manager, and the Searcher if you split them. Check the platform’s hardware requirements.</td></tr>
@@ -108,7 +108,7 @@
 
         <section id="plan" class="g-sec" data-step="plan">
           <h2><span class="g-num">02</span>Plan the network</h2>
-          <p>Use one subnet, <code>192.168.10.0/24</code>, on VLAN 10. Fixed addresses for the lab devices keep alerts easy to read. Give laptops DHCP addresses from <code>.7</code> upwards.</p>
+          <p>Use one subnet, <code>192.168.10.0/24</code>, for the whole lab. This is a single-person lab, so one flat network is all you need and there are no VLANs to set up. Fixed addresses for the lab devices keep alerts easy to read. Give laptops DHCP addresses from <code>.7</code> upwards.</p>
           <div class="g-table-wrap">
             <table class="g-table">
               <thead><tr><th>Device</th><th>Address</th><th>Switch port</th><th>Role</th></tr></thead>
@@ -149,12 +149,12 @@
           <ol class="g-steps">
             <li>Join the switch’s web page from the laptop (see the label or manual for the default address) and <strong>change the admin password</strong>.</li>
             <li>Optional: give the switch a fixed address <em>outside</em> the DHCP range, for example <code>192.168.10.250</code>, so you can reach it later.</li>
-            <li><strong>VLAN:</strong> create VLAN 10 and make ports 02 to 08 untagged members with PVID 10. If you prefer to keep everything in the default VLAN, that works too. The only rule is that the router, Pis and sensor share one VLAN.</li>
+            <li><strong>Network:</strong> leave every port in the switch’s default settings so the router, Pis and sensor all share one network. You do not need to create any VLANs.</li>
             <li><strong>Port mirroring (SPAN):</strong> set the <em>mirror destination</em> to port <strong>07</strong> and the <em>mirror sources</em> to ports <strong>04</strong> and <strong>05</strong>, direction <strong>both</strong> (ingress and egress). Apply and save.</li>
             <li>Disable unused port 01.</li>
           </ol>
           <p class="g-why"><strong>Why this matters:</strong> port 07 receives a copy of everything the two Pis send and receive. It is one-way, which is why the monitor NIC has no IP address. Do not plug anything else into port 07.</p>
-          <label class="g-done"><input type="checkbox" data-step="switch"><span>VLAN and mirroring are saved</span></label>
+          <label class="g-done"><input type="checkbox" data-step="switch"><span>Port mirroring is saved</span></label>
         </section>
 
         <section id="router" class="g-sec" data-step="router">
@@ -274,7 +274,7 @@ curl -s -o /dev/null "http://192.168.10.6/dvwa/vulnerabilities/sqli/?id=1%27+UNI
                 <tr><td>Only one direction of a conversation appears</td><td>Mirror set to ingress only</td><td>Set the direction to both.</td></tr>
                 <tr><td>Monitor NIC has an address or sends traffic</td><td>An IP was assigned to it</td><td>Remove the address and let the platform own the interface.</td></tr>
                 <tr><td>Sensor cannot reach the Manager</td><td>Wrong gateway or DNS, or the Manager blocks it</td><td>Test <code>ping 192.168.10.2</code> from the sensor, then allow the sensor on the Manager’s firewall.</td></tr>
-                <tr><td>A Pi gets a <code>169.254.x.x</code> address</td><td>No DHCP, or the port is in the wrong VLAN</td><td>Check the port is a member of VLAN 10 and the router’s DHCP is on.</td></tr>
+                <tr><td>A Pi gets a <code>169.254.x.x</code> address</td><td>No DHCP reply, or the cable is in the wrong port</td><td>Check the router’s DHCP is on and the cable goes to the right switch port.</td></tr>
                 <tr><td>Two devices share an address</td><td>The DHCP pool overlaps the fixed range</td><td>Keep the pool at <code>.7</code> and above.</td></tr>
                 <tr><td>DVWA shows a database error</td><td>Database user or password does not match the config</td><td>Make <code>config.inc.php</code> match the user and password you created.</td></tr>
                 <tr><td>No alerts after the test</td><td>Ingest delay, or the sensor is not healthy</td><td>Wait a minute, then check the platform’s status page and re-run the mirror check.</td></tr>
