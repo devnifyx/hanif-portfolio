@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1011">
+  <title>Lab Guide · SOC Lab · Muhammad Hanif</title>
+  <meta name="description" content="A step-by-step guide to build the SOC lab: a managed switch with port mirroring, two Raspberry Pis (victim and attacker) and a dual-NIC network sensor, with commands and checks.">
+  <link rel="icon" href="/assets/kubus-zamrud.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+  <header>
+    <a class="back" href="./index.html">
+      <img src="/assets/kubus-zamrud.svg" width="32" height="32" alt="">
+      <span class="crumb"><span class="crumb-back">← SOC Lab</span><span class="crumb-sep">/</span><span class="crumb-here">Lab Guide</span></span>
+    </a>
+    <div class="group">
+      <span class="online"><i></i>Build guide</span>
+      <span id="progress-label">0 of 9 steps</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow"><span></span>Lab guide</p>
+        <h1>Build your own <em>SOC Lab</em></h1>
+        <p class="lead">Set up the same small lab: an isolated network, a switch that copies traffic to a passive sensor, two Raspberry Pis to attack and defend, and a monitoring platform that raises alerts.</p>
+        <p class="g-actions">
+          <a class="g-btn solid" href="#parts"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#book-open"/></svg>Start the guide</a>
+          <a class="g-btn" href="./index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg>Open the interactive model</a>
+        </p>
+      </div>
+      <dl class="glance" aria-label="Guide at a glance">
+        <div><dt>Devices</dt><dd>5</dd></div>
+        <div><dt>Switch ports</dt><dd>8</dd></div>
+        <div><dt>VLAN</dt><dd>10</dd></div>
+        <div><dt>Subnet</dt><dd class="mono">/24</dd></div>
+      </dl>
+    </div>
+
+    <div class="guide">
+      <aside class="toc" aria-label="On this page">
+        <details class="toc-box" open>
+          <summary><span>On this page</span></summary>
+          <div class="toc-progress" aria-hidden="true"><i id="progress-bar"></i></div>
+          <ol id="toc">
+            <li><a href="#overview">Before you start</a></li>
+            <li><a href="#parts">Parts</a></li>
+            <li><a href="#plan">Plan the network</a></li>
+            <li><a href="#cabling">Cabling</a></li>
+            <li><a href="#switch">Switch and mirroring</a></li>
+            <li><a href="#router">Router and DHCP</a></li>
+            <li><a href="#victim">Victim Pi</a></li>
+            <li><a href="#attacker">Attacker Pi</a></li>
+            <li><a href="#sensor">Sensor and platform</a></li>
+            <li><a href="#verify">Verify it works</a></li>
+            <li><a href="#troubleshoot">Troubleshooting</a></li>
+            <li><a href="#next">Wrap up</a></li>
+          </ol>
+          <button type="button" class="toc-reset" id="reset-progress">Reset progress</button>
+        </details>
+      </aside>
+
+      <article class="g-body">
+
+        <section id="overview" class="g-sec">
+          <h2><span class="g-num">00</span>Before you start</h2>
+          <figure class="g-figure">
+            <img src="./overview.webp" width="1200" height="675" alt="The finished lab: internet router, managed switch, two Raspberry Pis and the mini PC sensor connected by coloured cables." loading="lazy">
+            <figcaption>The finished lab. Open the <a href="./index.html">interactive model</a> to trace every cable.</figcaption>
+          </figure>
+          <p>By the end you will have a small network where the switch <strong>copies</strong> everything the two Raspberry Pis send and receive to a sensor, and a monitoring platform that turns that copy into alerts.</p>
+          <ul class="g-list">
+            <li><strong>Who it is for:</strong> anyone comfortable with the Linux command line, SSH and basic IP addressing.</li>
+            <li><strong>Longest step:</strong> installing the monitoring platform. Everything else takes minutes.</li>
+            <li><strong>Used in this lab:</strong> an Omada managed switch, Raspberry Pi OS, DVWA and Security Onion. The steps describe the settings, so other equipment works the same way.</li>
+          </ul>
+          <div class="callout warn" role="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#triangle-alert"/></svg>
+            <div><strong>Keep it isolated and legal.</strong> DVWA is deliberately vulnerable and the attacker Pi runs scanners. Keep the lab off the internet, never connect it to a network you care about, and only test machines you own.</div>
+          </div>
+        </section>
+
+        <section id="parts" class="g-sec" data-step="parts">
+          <h2><span class="g-num">01</span>Gather the parts</h2>
+          <div class="g-table-wrap">
+            <table class="g-table">
+              <thead><tr><th>Item</th><th>Qty</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td>Internet router (gateway)</td><td>1</td><td>Any router with a DHCP server. You will set its LAN address to <code>192.168.10.1</code>.</td></tr>
+                <tr><td>Managed switch, 8 ports</td><td>1</td><td>Must support <strong>VLANs and port mirroring (SPAN)</strong>. An unmanaged switch cannot copy traffic.</td></tr>
+                <tr><td>Raspberry Pi</td><td>2</td><td>4 GB or more is comfortable. Each needs a power supply and a microSD card (16 GB or more).</td></tr>
+                <tr><td>Mini PC with two network interfaces</td><td>1</td><td>One NIC for management, one for passive monitoring. A USB Ethernet adapter works as the second NIC.</td></tr>
+                <tr><td>Monitoring manager (off-kit)</td><td>1</td><td>A separate PC or virtual machine that runs the platform’s Manager, and the Searcher if you split them. Check the platform’s hardware requirements.</td></tr>
+                <tr><td>Ethernet cables</td><td>6+</td><td>Router, two Pis, two sensor NICs and a laptop.</td></tr>
+                <tr><td>Laptop</td><td>1+</td><td>For configuration and the monitoring console.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <label class="g-done"><input type="checkbox" data-step="parts"><span>I have everything on the list</span></label>
+        </section>
+
+        <section id="plan" class="g-sec" data-step="plan">
+          <h2><span class="g-num">02</span>Plan the network</h2>
+          <p>Use one subnet, <code>192.168.10.0/24</code>, on VLAN 10. Fixed addresses for the lab devices keep alerts easy to read. Give laptops DHCP addresses from <code>.7</code> upwards.</p>
+          <div class="g-table-wrap">
+            <table class="g-table">
+              <thead><tr><th>Device</th><th>Address</th><th>Switch port</th><th>Role</th></tr></thead>
+              <tbody>
+                <tr><td>Internet router</td><td><code>192.168.10.1</code></td><td>02</td><td>Gateway and DHCP</td></tr>
+                <tr><td>Manager</td><td><code>192.168.10.2</code></td><td>off-kit</td><td>Monitoring platform</td></tr>
+                <tr><td>Searcher</td><td><code>192.168.10.3</code></td><td>off-kit</td><td>Monitoring platform</td></tr>
+                <tr><td>Sensor, management NIC</td><td><code>192.168.10.4</code></td><td>06</td><td>Talks to the Manager</td></tr>
+                <tr><td>Attacker Pi</td><td><code>192.168.10.5</code></td><td>05</td><td>Traffic source</td></tr>
+                <tr><td>Victim Pi</td><td><code>192.168.10.6</code></td><td>04</td><td>Runs DVWA</td></tr>
+                <tr><td>Laptops</td><td><code>192.168.10.7</code> and up</td><td>03, 08</td><td>Clients</td></tr>
+                <tr><td>Sensor, monitor NIC</td><td><strong>no IP</strong></td><td>07</td><td>Listens only</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <label class="g-done"><input type="checkbox" data-step="plan"><span>I have written the plan down</span></label>
+        </section>
+
+        <section id="cabling" class="g-sec" data-step="cabling">
+          <h2><span class="g-num">03</span>Cable it up</h2>
+          <ol class="g-steps">
+            <li>Router <strong>LAN</strong> port to switch port <strong>02</strong>. The router’s WAN port goes to your internet connection, which you need only for installing packages.</li>
+            <li>Victim Pi to port <strong>04</strong>.</li>
+            <li>Attacker Pi to port <strong>05</strong>.</li>
+            <li>Sensor NIC 1 (management) to port <strong>06</strong>.</li>
+            <li>Sensor NIC 2 (monitor) to port <strong>07</strong>.</li>
+            <li>Laptop to port <strong>03</strong> (or <strong>08</strong>). Leave port 01 free.</li>
+          </ol>
+          <label class="g-done"><input type="checkbox" data-step="cabling"><span>Everything is cabled and powered</span></label>
+        </section>
+
+        <section id="switch" class="g-sec" data-step="switch">
+          <h2><span class="g-num">04</span>Configure the switch</h2>
+          <div class="callout" role="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#info"/></svg>
+            <div>Menu names differ between vendors. The steps below name the <em>setting</em>, so look for the same word in your switch’s web page or manual.</div>
+          </div>
+          <ol class="g-steps">
+            <li>Join the switch’s web page from the laptop (see the label or manual for the default address) and <strong>change the admin password</strong>.</li>
+            <li>Optional: give the switch a fixed address <em>outside</em> the DHCP range, for example <code>192.168.10.250</code>, so you can reach it later.</li>
+            <li><strong>VLAN:</strong> create VLAN 10 and make ports 02 to 08 untagged members with PVID 10. If you prefer to keep everything in the default VLAN, that works too. The only rule is that the router, Pis and sensor share one VLAN.</li>
+            <li><strong>Port mirroring (SPAN):</strong> set the <em>mirror destination</em> to port <strong>07</strong> and the <em>mirror sources</em> to ports <strong>04</strong> and <strong>05</strong>, direction <strong>both</strong> (ingress and egress). Apply and save.</li>
+            <li>Disable unused port 01.</li>
+          </ol>
+          <p class="g-why"><strong>Why this matters:</strong> port 07 receives a copy of everything the two Pis send and receive. It is one-way, which is why the monitor NIC has no IP address. Do not plug anything else into port 07.</p>
+          <label class="g-done"><input type="checkbox" data-step="switch"><span>VLAN and mirroring are saved</span></label>
+        </section>
+
+        <section id="router" class="g-sec" data-step="router">
+          <h2><span class="g-num">05</span>Set up the router and DHCP</h2>
+          <ol class="g-steps">
+            <li>Set the router’s LAN address to <code>192.168.10.1</code> with netmask <code>255.255.255.0</code>.</li>
+            <li>Set the DHCP pool to <code>192.168.10.7</code> to <code>192.168.10.99</code>. Keeping the pool above <code>.6</code> stops DHCP from handing out the fixed lab addresses.</li>
+            <li>Check the router reaches the internet. Do not create any port forwards.</li>
+          </ol>
+          <label class="g-done"><input type="checkbox" data-step="router"><span>The router serves the lab subnet</span></label>
+        </section>
+
+        <section id="victim" class="g-sec" data-step="victim">
+          <h2><span class="g-num">06</span>Build the victim Pi <small>port 04 · 192.168.10.6</small></h2>
+          <ol class="g-steps">
+            <li>Write <strong>Raspberry Pi OS Lite (64-bit)</strong> to the card with Raspberry Pi Imager. In its settings set the hostname to <code>victim</code>, enable SSH and set a username and password.</li>
+            <li>Boot the Pi on port 04 and SSH in. It will first take a DHCP address. Set the fixed address (replace the connection name if yours differs; list it with <code>nmcli con show</code>):
+              <div class="code" data-label="Victim Pi"><pre><code>sudo nmcli con mod "Wired connection 1" ipv4.method manual \
+  ipv4.addresses 192.168.10.6/24 ipv4.gateway 192.168.10.1 \
+  ipv4.dns 192.168.10.1
+sudo nmcli con up "Wired connection 1"</code></pre></div>
+            </li>
+            <li>Install the web stack and DVWA:
+              <div class="code" data-label="Victim Pi"><pre><code>sudo apt update
+sudo apt install -y apache2 mariadb-server php php-mysqli php-gd libapache2-mod-php git
+sudo git clone https://github.com/digininja/DVWA.git /var/www/html/dvwa
+sudo cp /var/www/html/dvwa/config/config.inc.php.dist /var/www/html/dvwa/config/config.inc.php</code></pre></div>
+            </li>
+            <li>Create the database. The values match the sample config, so change the password in both places if you want your own:
+              <div class="code" data-label="Victim Pi"><pre><code>sudo mariadb -e "CREATE DATABASE dvwa; \
+  CREATE USER 'dvwa'@'localhost' IDENTIFIED BY 'p@ssw0rd'; \
+  GRANT ALL PRIVILEGES ON dvwa.* TO 'dvwa'@'localhost'; \
+  FLUSH PRIVILEGES;"
+sudo chown -R www-data:www-data /var/www/html/dvwa
+sudo systemctl restart apache2</code></pre></div>
+            </li>
+            <li>From the laptop open <code>http://192.168.10.6/dvwa/setup.php</code>, press <strong>Create / Reset Database</strong>, then sign in with the default DVWA account (<code>admin</code> / <code>password</code>). Under <em>DVWA Security</em> choose <strong>Low</strong>. If the setup page lists a missing PHP option, fix it and reload.</li>
+          </ol>
+          <label class="g-done"><input type="checkbox" data-step="victim"><span>DVWA loads on 192.168.10.6</span></label>
+        </section>
+
+        <section id="attacker" class="g-sec" data-step="attacker">
+          <h2><span class="g-num">07</span>Build the attacker Pi <small>port 05 · 192.168.10.5</small></h2>
+          <ol class="g-steps">
+            <li>Write Raspberry Pi OS Lite the same way, with the hostname <code>attacker</code>.</li>
+            <li>Set the fixed address and install the tools:
+              <div class="code" data-label="Attacker Pi"><pre><code>sudo nmcli con mod "Wired connection 1" ipv4.method manual \
+  ipv4.addresses 192.168.10.5/24 ipv4.gateway 192.168.10.1 \
+  ipv4.dns 192.168.10.1
+sudo nmcli con up "Wired connection 1"
+sudo apt update
+sudo apt install -y nmap sqlmap curl</code></pre></div>
+            </li>
+            <li>Check it can reach the victim:
+              <div class="code" data-label="Attacker Pi"><pre><code>ping -c 3 192.168.10.6</code></pre></div>
+            </li>
+          </ol>
+          <label class="g-done"><input type="checkbox" data-step="attacker"><span>The attacker can ping the victim</span></label>
+        </section>
+
+        <section id="sensor" class="g-sec" data-step="sensor">
+          <h2><span class="g-num">08</span>Install the sensor and monitoring platform <small>ports 06 and 07</small></h2>
+          <div class="callout" role="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#info"/></svg>
+            <div>This lab uses <strong>Security Onion</strong>. Any network monitoring platform that can take a mirrored feed works the same way. Host-based tools such as Wazuh collect from agents on each machine instead, so they do not use the mirror port. Follow the official install guide for the version you choose, because installer screens change between releases.</div>
+          </div>
+          <ol class="g-steps">
+            <li><strong>Manager first.</strong> Install the platform’s Manager on the off-kit machine at <code>192.168.10.2</code>, and the Searcher at <code>192.168.10.3</code> if you separate them. Download the installer from the official site and verify its checksum before writing it to USB.</li>
+            <li><strong>Find the sensor’s interfaces.</strong> On the mini PC list the links, then unplug and replug the cable on port 07 and see which interface changes state:
+              <div class="code" data-label="Sensor"><pre><code>ip -br link</code></pre></div>
+              Note which name is the management NIC (port 06) and which is the monitor NIC (port 07). Names such as <code>enp1s0</code> differ per machine.
+            </li>
+            <li><strong>Install the sensor role</strong> on the mini PC. When the installer asks:
+              <ul class="g-sub">
+                <li>Management interface: the NIC on port 06, address <code>192.168.10.4/24</code>, gateway and DNS <code>192.168.10.1</code>.</li>
+                <li>Monitor (sniffing) interface: the NIC on port 07. Give it <strong>no IP address</strong>.</li>
+                <li>Manager: <code>192.168.10.2</code>.</li>
+              </ul>
+            </li>
+            <li><strong>Join the grid.</strong> Allow the sensor on the Manager and approve the new node, following the platform’s instructions for your version.</li>
+            <li>Make sure the monitor NIC is up and listening:
+              <div class="code" data-label="Sensor"><pre><code>ip -br link show &lt;monitor-nic&gt;
+sudo ip link set dev &lt;monitor-nic&gt; promisc on</code></pre></div>
+            </li>
+          </ol>
+          <label class="g-done"><input type="checkbox" data-step="sensor"><span>The sensor shows as healthy on the Manager</span></label>
+        </section>
+
+        <section id="verify" class="g-sec" data-step="verify">
+          <h2><span class="g-num">09</span>Verify it works</h2>
+          <p>Check one layer at a time, so a failure points straight at its cause.</p>
+          <ol class="g-steps">
+            <li><strong>The network.</strong> From the attacker:
+              <div class="code" data-label="Attacker Pi"><pre><code>ping -c 3 192.168.10.1
+ping -c 3 192.168.10.6</code></pre></div>
+            </li>
+            <li><strong>The mirror.</strong> On the sensor, watch the monitor NIC while the attacker pings the victim. Packets for <code>192.168.10.6</code> should appear:
+              <div class="code" data-label="Sensor"><pre><code>sudo tcpdump -ni &lt;monitor-nic&gt; -c 10 host 192.168.10.6</code></pre></div>
+              Seeing the pings here proves the switch is copying port 04 and 05 to port 07.
+            </li>
+            <li><strong>Generate something to detect.</strong> From the attacker, run a scan and a request that carries a SQL-injection pattern. Use these only against the victim Pi:
+              <div class="code" data-label="Attacker Pi"><pre><code>sudo nmap -sS -sV -p 1-1000 192.168.10.6
+curl -s -o /dev/null "http://192.168.10.6/dvwa/vulnerabilities/sqli/?id=1%27+UNION+SELECT+user,password+FROM+users--+-&amp;Submit=Submit"</code></pre></div>
+            </li>
+            <li><strong>Read the alerts.</strong> Open the platform’s alert view on the Manager. Within a minute you should see alerts for the scan and for a web SQL-injection attempt against <code>192.168.10.6</code>. Exact rule names depend on the ruleset version.</li>
+          </ol>
+          <label class="g-done"><input type="checkbox" data-step="verify"><span>The platform raised an alert for the attacker</span></label>
+        </section>
+
+        <section id="troubleshoot" class="g-sec">
+          <h2><span class="g-num">10</span>Troubleshooting</h2>
+          <div class="g-table-wrap">
+            <table class="g-table">
+              <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+              <tbody>
+                <tr><td>No packets on the monitor NIC</td><td>Mirror not saved, wrong ports, or cable in the wrong port</td><td>Check destination 07, sources 04 and 05, and that the cable on 07 is the monitor NIC.</td></tr>
+                <tr><td>Only one direction of a conversation appears</td><td>Mirror set to ingress only</td><td>Set the direction to both.</td></tr>
+                <tr><td>Monitor NIC has an address or sends traffic</td><td>An IP was assigned to it</td><td>Remove the address and let the platform own the interface.</td></tr>
+                <tr><td>Sensor cannot reach the Manager</td><td>Wrong gateway or DNS, or the Manager blocks it</td><td>Test <code>ping 192.168.10.2</code> from the sensor, then allow the sensor on the Manager’s firewall.</td></tr>
+                <tr><td>A Pi gets a <code>169.254.x.x</code> address</td><td>No DHCP, or the port is in the wrong VLAN</td><td>Check the port is a member of VLAN 10 and the router’s DHCP is on.</td></tr>
+                <tr><td>Two devices share an address</td><td>The DHCP pool overlaps the fixed range</td><td>Keep the pool at <code>.7</code> and above.</td></tr>
+                <tr><td>DVWA shows a database error</td><td>Database user or password does not match the config</td><td>Make <code>config.inc.php</code> match the user and password you created.</td></tr>
+                <tr><td>No alerts after the test</td><td>Ingest delay, or the sensor is not healthy</td><td>Wait a minute, then check the platform’s status page and re-run the mirror check.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="next" class="g-sec">
+          <h2><span class="g-num">11</span>Wrap up</h2>
+          <ul class="g-list">
+            <li><strong>Stay isolated.</strong> Keep the lab off networks you care about, and shut the Pis down cleanly with <code>sudo shutdown now</code>.</li>
+            <li><strong>Save your work.</strong> Image both SD cards once the lab works, so you can reset it after an experiment.</li>
+            <li><strong>Go further.</strong> Add a host-based tool, such as Wazuh agents on the Pis, next to the network sensor and compare what each one sees.</li>
+          </ul>
+          <p class="g-actions">
+            <a class="g-btn solid" href="./index.html">Back to the interactive model</a>
+            <a class="g-btn" href="#overview">Back to the top</a>
+          </p>
+        </section>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <a href="./index.html">← Back to the SOC Lab</a>
+    <span>For an isolated lab you own · Simulated alerts only on this site</span>
+  </footer>
+  <script src="./guide.js"></script>
+</body>
+</html>

@@ -500,6 +500,17 @@ dl#addresses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; 
 #addresses dd { font: 600 15px var(--mono); color: var(--fg); letter-spacing: -.01em; }
 #addresses small { font: 500 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
 
+/* ---------- link to the lab guide ---------- */
+.intro-cta { margin-top: 18px; }
+.guide-link {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 16px; border: 1px solid var(--a35); border-radius: 10px;
+  background: var(--a10); color: #b8ffd0; font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  transition: transform .2s var(--ease), background .2s, box-shadow .25s, border-color .2s;
+}
+.guide-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.guide-link:hover { transform: translateY(-2px); border-color: var(--green); background: var(--a20); box-shadow: 0 10px 28px -12px rgba(84, 237, 136, .6); }
+.section-head .guide-link { margin-top: 14px; }
+
 /* ---------- footer ---------- */
 footer {
   max-width: 1660px; margin: 24px auto 0; padding: 22px var(--gutter) 34px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
