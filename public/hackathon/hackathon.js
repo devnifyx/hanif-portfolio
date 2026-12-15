@@ -1,6 +1,36 @@
-// Every hackathon build lives in this list. Add an object here and the page, the count and the
+// Every hackathon build lives in this list, oldest first. Add an object here and the page, the count and the
 // "at a glance" numbers all pick it up. Images go in /hackathon/<slug>/, the tour in /hackathon/.
 const builds = [
+  {
+    slug: 'lekirrax',
+    title: 'LekirraX',
+    tagline: 'Scan, enrich, and keep the evidence.',
+    event: 'MariaDB Hackathon 2026',
+    host: 'Malaysia · 2nd place · Solo build',
+    year: 2026,
+    tone: '#4fd1e8', wash: 'rgba(60, 200, 230, .14)',
+    summary: 'An AI-driven OSINT and cyber threat intelligence sentinel. An operator submits a domain, LekirraX runs a recon pipeline (DNS, SSL, headers, ports, subdomains, firewall signals), enriches it with OSINT modules and an optional AI summary, and stores every scan in MariaDB for history, comparison and export.',
+    banner: { ratio: '1.88 / 1', position: '0% 0%', src: '/hackathon/lekirrax/banner.webp', alt: 'LekirraX Cyber Intelligence Center: Web-Check and OSINT Toolkit cards above a threat filter and a world map with live attack arcs.' },
+    shotsKind: 'browser',
+    shotsColumns: 2,
+    shots: [
+      { src: '/hackathon/lekirrax/threat-map.webp', full: '/hackathon/lekirrax/threat-map-full.webp', alt: 'Threat map with a live system log feed and node statistics', label: 'Threat map' },
+      { src: '/hackathon/lekirrax/osint.webp', alt: 'OSINT Intelligence Gathering with six modules: phishing detection, email, phone, username, credential leak and Google dorking', label: 'OSINT toolkit', position: '0% 0%' },
+      { src: '/hackathon/lekirrax/database.webp', alt: 'The LekirraX database in MariaDB with tables for scans, systems, ports, firewalls, OSINT results and audit activity', label: 'MariaDB tables', position: '0% 0%' },
+      { src: '/hackathon/lekirrax/login.webp', full: '/hackathon/lekirrax/login-full.webp', alt: 'LekirraX Access: the operator sign-in page', label: 'Operator access', position: '50% 50%' },
+    ],
+    highlightsLabel: 'Built around MariaDB',
+    highlights: [
+      ['Searchable history', 'Scan snapshots stored as JSON, with paginated search and one-click re-run.'],
+      ['Audit trail', 'Every OSINT run is logged: who, what, target and when, with a SHA-256 checksum.'],
+      ['Pretty and Raw JSON', 'Readable results for analysts, raw output for checking and export.'],
+    ],
+    capabilities: ['Web-Check: DNS, SSL, headers, WAF, ports', 'OSINT modules: phishing, email, phone, leaks', 'Threat map with a WebSocket live feed', 'Optional AI summary and threat score'],
+    stack: ['React 18', 'Vite', 'Node.js', 'Express', 'MariaDB', 'WebSockets'],
+    links: {
+      github: 'https://github.com/MariaDB-Hackathon-MY-2026/lekirrax-osint-intelligence',
+    },
+  },
   {
     slug: 'semakdulu',
     title: 'SemakDulu',
@@ -13,9 +43,9 @@ const builds = [
     banner: { ratio: '16 / 9', src: '/hackathon/semakdulu/banner.webp', alt: 'SemakDulu: a daughter helps her mother check a WhatsApp message on a phone that shows a red BAHAYA verdict.' },
     shotsKind: 'phone',
     shots: [
-      { src: '/hackathon/semakdulu/app-home.webp', alt: 'Welcome screen in Bahasa Malaysia with a large Semak mesej button', label: 'Open the app' },
-      { src: '/hackathon/semakdulu/app-verdict.webp', alt: 'Result screen with a red BAHAYA banner and buttons to hear the result or ask the family', label: 'Clear verdict' },
-      { src: '/hackathon/semakdulu/app-signs.webp', alt: 'What to do next, a call button for NSRC 997, and the warning words marked in the message', label: 'What to do' },
+      { src: '/hackathon/semakdulu/app-home.webp', full: '/hackathon/semakdulu/app-home-full.webp', alt: 'Welcome screen in Bahasa Malaysia with a large Semak mesej button', label: 'Open the app' },
+      { src: '/hackathon/semakdulu/app-verdict.webp', full: '/hackathon/semakdulu/app-verdict-full.webp', alt: 'Result screen with a red BAHAYA banner and buttons to hear the result or ask the family', label: 'Clear verdict' },
+      { src: '/hackathon/semakdulu/app-signs.webp', full: '/hackathon/semakdulu/app-signs-full.webp', alt: 'What to do next, a call button for NSRC 997, and the warning words marked in the message', label: 'What to do' },
     ],
     highlightsLabel: 'How it decides',
     highlights: [
@@ -45,9 +75,9 @@ const builds = [
     banner: { ratio: '16 / 10', src: '/hackathon/rantau/banner.webp', alt: 'Rantau UK ’26 home page: a gold wau kite flies from the Petronas Towers to Westminster over a midnight-navy sky, with the headline Far from home, close at heart.' },
     shotsKind: 'browser',
     shots: [
-      { src: '/hackathon/rantau/journey.webp', alt: 'Alternating timeline of eight milestones from 1998 to 2026', label: 'Our journey' },
-      { src: '/hackathon/rantau/festival.webp', alt: 'Festival Rantau 2027 with dates, headline numbers and five highlight cards', label: 'Festival' },
-      { src: '/hackathon/rantau/join.webp', alt: 'Join Rantau UK dialog where the visitor picks the nearest chapter', label: 'Join dialog' },
+      { src: '/hackathon/rantau/journey.webp', full: '/hackathon/rantau/journey-full.webp', alt: 'Alternating timeline of eight milestones from 1998 to 2026', label: 'Our journey' },
+      { src: '/hackathon/rantau/festival.webp', full: '/hackathon/rantau/festival-full.webp', alt: 'Festival Rantau 2027 with dates, headline numbers and five highlight cards', label: 'Festival' },
+      { src: '/hackathon/rantau/join.webp', full: '/hackathon/rantau/join-full.webp', alt: 'Join Rantau UK dialog where the visitor picks the nearest chapter', label: 'Join dialog' },
     ],
     highlightsLabel: 'Design & craft',
     highlights: [
@@ -69,6 +99,10 @@ const icons = {
   live: '<path d="M15 3h6v6"/><path d="M10 14L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  zoom: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  prev: '<path d="M15 6l-6 6 6 6"/>',
+  next: '<path d="M9 6l6 6-6 6"/>',
   trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
 };
 
@@ -95,6 +129,107 @@ function action(href, label, iconName, kind, external = true) {
   return link;
 }
 
+function hint() {
+  const badge = el('span', 'zoom-hint');
+  badge.setAttribute('aria-hidden', 'true');
+  badge.append(icon('zoom'));
+  return badge;
+}
+
+function zoomButton(build, index, label) {
+  const button = el('button', 'zoom-cover');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Enlarge image: ' + label);
+  button.append(hint());
+  button.addEventListener('click', () => openLightbox(build, index, button));
+  return button;
+}
+
+// ---------- lightbox: one native <dialog>, so focus is trapped and Esc closes it ----------
+const box = el('dialog', 'lightbox');
+box.setAttribute('aria-label', 'Image viewer');
+const stage = el('figure', 'lb-stage');
+const lbImg = el('img');
+lbImg.decoding = 'async';
+const caption = el('figcaption', 'lb-caption');
+const lbTitle = el('strong');
+const lbLabel = el('span', 'lb-label');
+const lbCount = el('span', 'lb-count');
+caption.append(lbTitle, lbLabel, lbCount);
+stage.append(lbImg, caption);
+function lbButton(cls, label, name) {
+  const button = el('button', 'lb-btn ' + cls);
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.append(icon(name));
+  return button;
+}
+const lbClose = lbButton('lb-close', 'Close', 'close');
+const lbPrev = lbButton('lb-prev', 'Previous image', 'prev');
+const lbNext = lbButton('lb-next', 'Next image', 'next');
+box.append(lbClose, lbPrev, stage, lbNext);
+document.body.append(box);
+
+let gallery = [];
+let at = 0;
+
+function showImage(index) {
+  at = (index + gallery.length) % gallery.length;
+  const item = gallery[at];
+  lbImg.classList.remove('is-in');
+  lbImg.src = item.src;
+  lbImg.alt = item.alt;
+  lbLabel.textContent = item.label;
+  lbCount.textContent = String(at + 1).padStart(2, '0') + ' / ' + String(gallery.length).padStart(2, '0');
+  lbImg.classList.toggle('is-tall', item.tall);
+  requestAnimationFrame(() => lbImg.classList.add('is-in'));
+  lbPrev.hidden = lbNext.hidden = gallery.length < 2;
+  for (const step of [1, -1]) new Image().src = gallery[(at + step + gallery.length) % gallery.length].src; // warm the neighbours
+}
+
+function openLightbox(build, index, opener) {
+  gallery = [
+    { src: build.banner.full ?? build.banner.src, alt: build.banner.alt, label: 'Overview' },
+    ...build.shots.map(shot => ({ src: shot.full ?? shot.src, alt: shot.alt, label: shot.label, tall: build.shotsKind === 'phone' })),
+  ];
+  lbTitle.textContent = build.title;
+  box.dataset.tone = build.slug;
+  box.style.setProperty('--tone', build.tone);
+  box.opener = opener;
+  document.documentElement.classList.add('lb-open');
+  box.showModal();
+  showImage(index);
+}
+
+function closeLightbox() {
+  if (box.open) box.close();
+}
+box.addEventListener('close', () => {
+  document.documentElement.classList.remove('lb-open');
+  lbImg.removeAttribute('src');
+  box.opener?.focus({ preventScroll: true });
+});
+lbClose.addEventListener('click', closeLightbox);
+lbPrev.addEventListener('click', () => showImage(at - 1));
+lbNext.addEventListener('click', () => showImage(at + 1));
+// a click on the dark area around the picture closes it
+box.addEventListener('click', event => {
+  if (event.target === box || event.target === stage) closeLightbox();
+});
+box.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft') { showImage(at - 1); event.preventDefault(); }
+  else if (event.key === 'ArrowRight') { showImage(at + 1); event.preventDefault(); }
+});
+// swipe on touch screens
+let swipeX = null;
+stage.addEventListener('touchstart', event => { swipeX = event.touches[0].clientX; }, { passive: true });
+stage.addEventListener('touchend', event => {
+  if (swipeX === null) return;
+  const dx = event.changedTouches[0].clientX - swipeX;
+  swipeX = null;
+  if (Math.abs(dx) > 50) showImage(at + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
 function card(build, index) {
   const article = el('article', 'build');
   article.id = build.slug;
@@ -108,16 +243,22 @@ function card(build, index) {
   const img = el('img');
   Object.assign(img, { src: build.banner.src, alt: build.banner.alt, width: 1600, height: 900, loading: 'eager' });
   banner.style.setProperty('--ratio', build.banner.ratio);
+  if (build.banner.position) img.style.objectPosition = build.banner.position;
   banner.append(img);
+  banner.append(zoomButton(build, 0, 'Overview'));
   media.append(banner);
-  const shots = el('ul', 'shots shots-' + build.shotsKind);
+  const shots = el('ul', 'shots shots-' + build.shotsKind + (build.shotsColumns === 2 ? ' shots-2' : ''));
   shots.setAttribute('aria-label', 'App screens');
   for (const shot of build.shots) {
     const item = el('li');
-    const frame = el('div', build.shotsKind === 'browser' ? 'frame' : 'phone');
+    const frame = el('button', (build.shotsKind === 'browser' ? 'frame' : 'phone') + ' zoomable');
+    frame.type = 'button';
+    frame.setAttribute('aria-label', 'Enlarge image: ' + shot.label);
+    frame.addEventListener('click', () => openLightbox(build, build.shots.indexOf(shot) + 1, frame));
     const pic = el('img');
     Object.assign(pic, { src: shot.src, alt: shot.alt, loading: 'lazy', width: 480, height: build.shotsKind === 'browser' ? 300 : 1040 });
-    frame.append(pic);
+    if (shot.position) pic.style.objectPosition = shot.position;
+    frame.append(pic, hint());
     item.append(frame, el('span', null, shot.label));
     shots.append(item);
   }
