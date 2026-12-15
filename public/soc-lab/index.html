@@ -90,27 +90,57 @@
         <p class="eyebrow"><span></span>Build order</p>
         <h2 id="setup-heading">Setting up the lab</h2>
       </div>
+      <div class="rail" aria-hidden="true">
+        <span style="--tone: #ffd86e">01</span>
+        <span style="--tone: #64c4ff">02</span>
+        <span style="--tone: #bb9aff">03</span>
+        <span style="--tone: #54ed88">04</span>
+        <i class="packet"></i>
+      </div>
       <ol>
         <li style="--tone: #ffd86e">
-          <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#globe"/></svg></span>
+          <span class="step-num" aria-hidden="true">01</span>
+          <div class="step-top">
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#globe"/></svg></span>
+            <span class="step-label">Step 01</span>
+          </div>
           <h3>Connect the internet gateway</h3><p>Connect the router’s WAN port to your internet connection and its LAN port to switch port 2 on <b>VLAN 10</b>. Reserve ports 3 and 8 for laptops.</p>
+          <div class="facts"><span>WAN → LAN</span><span>Port 02</span><span>VLAN 10</span></div>
         </li>
         <li style="--tone: #64c4ff">
-          <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#cpu"/></svg></span>
+          <span class="step-num" aria-hidden="true">02</span>
+          <div class="step-top">
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#cpu"/></svg></span>
+            <span class="step-label">Step 02</span>
+          </div>
           <h3>Connect the two Pis</h3><p>Keep both Raspberry Pis on the isolated lab VLAN. Connect the victim to port 4 and the traffic source to port 5.</p>
+          <div class="facts"><span>Port 04 · Victim</span><span>Port 05 · Attacker</span></div>
         </li>
         <li style="--tone: #bb9aff">
-          <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#split"/></svg></span>
+          <span class="step-num" aria-hidden="true">03</span>
+          <div class="step-top">
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#split"/></svg></span>
+            <span class="step-label">Step 03</span>
+          </div>
           <h3>Separate the sensor interfaces</h3><p>Use port 6 for management. Mirror ports 4 and 5 to port 7, then connect the mini PC’s second NIC to port 7 with no IP address.</p>
+          <div class="facts"><span>Port 06 · Mgmt</span><span>04 + 05 → 07</span></div>
         </li>
         <li style="--tone: #54ed88">
-          <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#shield-check"/></svg></span>
+          <span class="step-num" aria-hidden="true">04</span>
+          <div class="step-top">
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="./step-icons.svg#shield-check"/></svg></span>
+            <span class="step-label">Step 04</span>
+          </div>
           <h3>Check Security Onion</h3><p>The Manager and Searcher run separately from this kit. Join the sensor to the Manager, check its status in Grid and verify that normal lab traffic appears on the monitor interface.</p>
+          <div class="facts"><span>Grid status</span><span>Monitor NIC</span></div>
         </li>
       </ol>
       <details open>
         <summary>Workshop address plan <span id="subnet"></span></summary>
-        <dl id="addresses"></dl>
+        <div class="plan">
+          <div id="ip-map" aria-hidden="true"></div>
+          <dl id="addresses"></dl>
+        </div>
       </details>
     </section>
   </main>

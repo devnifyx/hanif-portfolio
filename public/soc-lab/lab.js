@@ -146,17 +146,48 @@ function choose(port) {
 
 function addressPlan() {
   $('#subnet').textContent = base + '0/24';
-  const addresses = $('#addresses');
-  addresses.replaceChildren();
+  const [router, victim, attacker, management, monitor] = ports;
+  const grey = '#9fb0aa';
+  // sorted by address, so the list reads like the subnet map above it
   const hosts = [
-    [ports[0].addressName, base + ports[0].host, ports[0].color], ['Manager', base + '2', '#9fb0aa'], ['Searcher', base + '3', '#9fb0aa'],
-    ...ports.slice(1).map(port => [port.name, port.host ? base + port.host : 'No IP', port.color]),
-    ['Laptop pool', base + '7 and up', '#9fb0aa'],
+    { name: router.addressName, ip: '.1', port: 'Port 02', role: 'Gateway', tone: router.color },
+    { name: 'Manager', ip: '.2', port: 'Off-kit', role: 'Grid', tone: grey },
+    { name: 'Searcher', ip: '.3', port: 'Off-kit', role: 'Grid', tone: grey },
+    { name: management.name, ip: '.' + management.host, port: 'Port 06', role: 'Static', tone: management.color },
+    { name: attacker.name, ip: '.' + attacker.host, port: 'Port 05', role: 'Lab host', tone: attacker.color },
+    { name: victim.name, ip: '.' + victim.host, port: 'Port 04', role: 'Lab host', tone: victim.color },
+    { name: 'Laptop pool', ip: '.7+', port: 'Ports 03 · 08', role: 'Clients', tone: grey },
+    { name: monitor.name, ip: null, port: 'Port 07', role: 'Passive', tone: monitor.color },
   ];
-  for (const [name, ip, tone] of hosts) {
+  const map = $('#ip-map');
+  const addresses = $('#addresses');
+  map.replaceChildren();
+  addresses.replaceChildren();
+  const cells = new Map();
+  for (const host of hosts) {
+    if (host.ip) {
+      const cell = element('span', host.ip);
+      cell.style.setProperty('--tone', host.tone);
+      if (host.ip === '.7+') cell.className = 'wide';
+      map.append(cell);
+      cells.set(host, cell);
+    }
     const item = document.createElement('div');
-    item.style.setProperty('--tone', tone);
-    item.append(element('dt', name), element('dd', ip));
+    item.style.setProperty('--tone', host.tone);
+    const head = element('dt', host.name);
+    const tag = element('span', host.port);
+    tag.className = 'tag';
+    head.append(tag);
+    const ip = element('dd', host.ip ? base + (host.ip === '.7+' ? '7 and up' : host.ip.slice(1)) : 'No IP · listens only');
+    const role = element('small', host.role);
+    item.append(head, ip, role);
+    const cell = cells.get(host);
+    if (cell) {
+      item.addEventListener('mouseenter', () => cell.classList.add('lit'));
+      item.addEventListener('mouseleave', () => cell.classList.remove('lit'));
+      cell.addEventListener('mouseenter', () => item.classList.add('lit'));
+      cell.addEventListener('mouseleave', () => item.classList.remove('lit'));
+    }
     addresses.append(item);
   }
 }
