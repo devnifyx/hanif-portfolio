@@ -340,12 +340,12 @@ export const research = {
     {
       num: '01', title: 'Open-Source Threat Intelligence', sub: 'Public indicators → a wider threat picture.',
       detail: 'Collecting, classifying, and visualizing public threat indicators so analysts can compare sources and investigate connections.',
-      image: gen('project-lekirrax'),
+      image: gen('project-lekirrax'), project: 'LekirraX',
     },
     {
       num: '02', title: 'Honeypots & Defensive Monitoring', sub: 'What actually reaches an exposed service.',
       detail: 'A controlled Cowrie lab that collects telemetry and explores how decoy activity can inform defensive monitoring.',
-      image: gen('project-honeypot'),
+      image: gen('project-honeypot'), project: 'Honeypot Lab',
     },
   ],
 };

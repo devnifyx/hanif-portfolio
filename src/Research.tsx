@@ -45,7 +45,13 @@ export function Research() {
               <h3>{o.title}</h3>
               <p className="accent-text small">{o.sub}</p>
               <p className="muted small">{o.detail}</p>
-              <a className="og-link" href="#work" aria-label={'See related project for ' + o.title}><ArrowUpRight size={14} /></a>
+              <a
+                className="og-link"
+                href="#work"
+                title={'Open ' + o.project + ' in Projects'}
+                aria-label={'Open the related project: ' + o.project}
+                onClick={() => dispatchEvent(new CustomEvent('portfolio:project', { detail: o.project }))}
+              ><ArrowUpRight size={14} /></a>
             </div>
           </article>
         ))}
