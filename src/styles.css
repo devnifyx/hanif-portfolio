@@ -641,9 +641,23 @@ html { zoom: var(--z); }
   .brand-name { display: none; }
   .hero { padding-top: 100px; }
   .hero-role { font-size: clamp(18px, 6vw, 26px); letter-spacing: .08em; }
-  .about-grid, .discipline-grid { grid-template-columns: 1fr 1fr; }
-  .about-photo { min-height: 260px; }
-  .glance { grid-column: 1 / -1; }
+  .about-top { gap: 12px; margin-bottom: 24px; }
+  .about-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .about-copy .chip { margin-bottom: 14px; }
+  .about-title { margin-bottom: 16px; }
+  .about-copy .lead { margin-bottom: 18px; }
+  .discipline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .discipline-grid li { flex-direction: row; gap: 8px; min-height: 54px; padding: 8px 10px; text-align: left; transform: none; }
+  .discipline-grid li:hover { transform: none; }
+  .discipline-grid .d-icon { flex: 0 0 28px; height: 28px; }
+  .discipline-grid .d-icon svg { width: 15px; height: 15px; }
+  .about-photo { min-height: 0; aspect-ratio: 16 / 9; }
+  .about-photo img { position: absolute; inset: 0; object-position: center 54%; }
+  .about-photo .photo-glow { background: linear-gradient(transparent 68%, rgba(14, 17, 19, .35)); }
+  .glance { padding: clamp(12px, 4vw, 16px); }
+  .glance-head { gap: 8px; }
+  .glance-head .mono-sm { font-size: 11px; letter-spacing: .14em; }
+  .glance-card { padding: 10px 12px; }
   .id-item { flex: 1 1 100%; }
   .edu-list { padding-left: 26px; }
   .edu-list::before { left: 4px; }
