@@ -1,0 +1,19 @@
+# Muhammad Hanif — Cybersecurity Portfolio
+
+> Cybersecurity graduate in Malaysia who builds tools to investigate threats. Focus areas: threat intelligence, OSINT investigation, SOC analysis and defensive security.
+
+## Work
+- [Projects](https://hanif-portfolio.baeee.workers.dev/#work): LekirraX (threat intelligence platform), PHANTOM (penetration testing workbench), BaeSpy (OSINT toolkit), Honeypot Lab and CTF Arena, each with a short description and stack.
+- [Hackathon builds](https://hanif-portfolio.baeee.workers.dev/hackathon/index.html): LekirraX (MariaDB Hackathon 2026, 2nd place), SemakDulu (ILMUcode hackathon) and Rantau UK ’26 (WEB ’26 hackathon), with screenshots, guided tours and source links.
+- [3D SOC setup](https://hanif-portfolio.baeee.workers.dev/soc-lab/index.html): an interactive 2D and 3D model of a small OpenSOC workshop lab, with a simulated attack and detection walkthrough.
+- [Cyber Office 3D](https://hanif-portfolio.baeee.workers.dev/cyber-office/index.html): an interactive 3D security-operations office.
+
+## About
+- [About](https://hanif-portfolio.baeee.workers.dev/#about)
+- [Education](https://hanif-portfolio.baeee.workers.dev/#education)
+- [Skills](https://hanif-portfolio.baeee.workers.dev/#skills)
+- [Experience](https://hanif-portfolio.baeee.workers.dev/#experience)
+- [Research](https://hanif-portfolio.baeee.workers.dev/#research)
+
+## Optional
+- [Résumé (PDF)](https://hanif-portfolio.baeee.workers.dev/Resume-Hanif.pdf)

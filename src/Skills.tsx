@@ -44,9 +44,9 @@ export function Skills() {
         </div>
       </div>
 
-      <div className="domain-tabs reveal" role="tablist" aria-label="Skill domains">
+      <div className="domain-tabs reveal">
         <button type="button" className="round-btn" aria-label="Previous domain" onClick={() => step(-1)}><ChevronLeft size={16} /></button>
-        <div ref={trackRef} className="domain-track">
+        <div ref={trackRef} className="domain-track" role="tablist" aria-label="Skill domains">
           {skillDomains.map((s, i) => {
             const I = icons[s.icon];
             return (
