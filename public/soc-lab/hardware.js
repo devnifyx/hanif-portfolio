@@ -241,6 +241,129 @@ const laptopZ = -3.2;
 const laptopScale = 2; // about the size of the mini PC
 const laptopJackX = -.9; // the Ethernet port is on the left edge, facing the switch
 
+// Use a single instanced mesh for the raised keys and one transparent layer for their legends.
+function laptopKeyboard(body, accent) {
+  const rows = [
+    'Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 Del ⏻',
+    '` 1 2 3 4 5 6 7 8 9 0 - = ←:2',
+    'Tab:1.5 Q W E R T Y U I O P [ ] \\:1.5',
+    'Caps:1.75 A S D F G H J K L ; \' Enter:2.25',
+    'Shift:2.25 Z X C V B N M , . / ↑ Shift:1.75',
+    'Ctrl:1.25 Fn Alt:1.25 Space:6.5 Alt Ctrl ← ↓ →',
+  ].map(row => row.split(' '));
+  const keys = new T.InstancedMesh(
+    new RoundedBoxGeometry(.084, .021, .087, 1, .009),
+    metal(0xffffff, .16, .44), rows.flat().length,
+  );
+  const matrix = new T.Matrix4();
+  const color = new T.Color();
+  const pitch = .096;
+  const centerZ = -.185;
+  const keybed = new T.MeshBasicMaterial({ color: 0x486465 });
+  block(body, black, 0, .112, centerZ, 1.49, .01, .65, .005);
+  block(body, keybed, 0, .118, centerZ, 1.45, .003, .614);
+  let index = 0;
+  const legends = texture(960, 384, ctx => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    rows.forEach((row, r) => {
+      let x = 0;
+      for (const key of row) {
+        const [label, size] = key.split(':');
+        const units = Number(size || 1);
+        const mid = x + units / 2;
+        const special = label === 'Esc' || label === 'Enter';
+        matrix.makeScale((pitch * units - .012) / .084, 1, r ? 1 : .78);
+        matrix.setPosition((mid - 7.5) * pitch, .13, centerZ + (r - 2.5) * .102);
+        keys.setMatrixAt(index, matrix);
+        keys.setColorAt(index++, color.set(special ? accent : r ? 0x202933 : 0x303c46));
+        ctx.fillStyle = special ? '#241020' : '#d3f6f2';
+        if (label === 'Space') {
+          ctx.fillStyle = '#8ce8cd';
+          ctx.fillRect(mid * 64 - 52, r * 64 + 39, 104, 4);
+        } else {
+          ctx.font = 'bold ' + (r && label.length === 1 ? 29 : 20) + 'px monospace';
+          ctx.fillText(label, mid * 64, (r + .5) * 64, units * 50);
+        }
+        x += units;
+      }
+    });
+  });
+  body.add(keys);
+  decal(body, legends, 0, .1415, centerZ, 15 * pitch, .612);
+}
+
+function laptopScreen(port, alert) {
+  return texture(640, 400, (ctx, w, h) => {
+    const tone = alert ? '#ff697b' : '#55f7a0';
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, alert ? '#421322' : '#0b302e');
+    bg.addColorStop(1, '#060d18');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.textBaseline = 'middle';
+    const text = (value, x, y, size, color) => {
+      ctx.fillStyle = color;
+      ctx.font = 'bold ' + size + 'px monospace';
+      ctx.fillText(value, x, y);
+    };
+    const dot = (x, y, radius, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, 2 * Math.PI);
+      ctx.fill();
+    };
+    ctx.fillStyle = '#060d17aa';
+    ctx.fillRect(0, 0, w, 54);
+    ['#ff7686', '#ffd271', '#57ed9c'].forEach((c, i) => dot(30 + i * 28, 27, 8, c));
+    text('ADMIN', 122, 29, 25, '#d6eaef');
+    dot(464, 27, 8, tone);
+    text(alert ? 'INCIDENT' : 'ONLINE', 486, 29, 26, tone);
+
+    // A large, high-contrast status symbol remains legible at the default camera scale.
+    ctx.lineWidth = 9;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.strokeStyle = tone;
+    ctx.shadowColor = tone;
+    ctx.shadowBlur = 14;
+    ctx.stroke(new Path2D('M78 86 L120 102 V134 Q120 166 78 186 Q36 166 36 134 V102 Z'));
+    ctx.shadowBlur = 0;
+    if (alert) {
+      ctx.stroke(new Path2D('M78 114 V137'));
+      dot(78, 157, 5, tone);
+      text('ALERT', 152, 140, 88, tone);
+      text('SQL INJECTION', 32, 236, 62, '#fff6f6');
+      text('.5 → .6   /   PORT 80', 34, 300, 36, '#ffc4ce');
+      text('SEVERITY 1  ·  SIMULATED', 32, 362, 32, tone);
+      return;
+    }
+    ctx.stroke(new Path2D('M58 134 L73 149 L99 121'));
+    text('SOC CONSOLE', 150, 121, 63, '#effffc');
+    text('192.168.10.2', 155, 177, 36, '#91c7c4');
+
+    // Illustrative telemetry for the lab, rendered once rather than on every frame.
+    ctx.fillStyle = '#85efe829';
+    for (let x = 32; x < w; x += 48) ctx.fillRect(x, 211, 2, 110);
+    for (let y = 218; y <= 320; y += 32) ctx.fillRect(32, y, 576, 2);
+    const trace = new Path2D('M32 294 L76 283 97 289 123 267 150 287 180 276 208 288 243 246 268 273 306 259 328 278 369 221 393 271 425 248 452 282 495 261 520 269 559 233 579 247 608 230');
+    ctx.lineWidth = 7;
+    ctx.shadowBlur = 12;
+    ctx.stroke(trace);
+    ctx.shadowBlur = 0;
+    trace.lineTo(608, 324);
+    trace.lineTo(32, 324);
+    const fade = ctx.createLinearGradient(0, 220, 0, 324);
+    fade.addColorStop(0, '#40ffb090');
+    fade.addColorStop(1, '#40ffb000');
+    ctx.fillStyle = fade;
+    ctx.fill(trace);
+    dot(608, 230, 9, '#ebffff');
+    text('>_', 32, 365, 32, tone);
+    text('admin@laptop', 89, 365, 29, '#c2dfdf');
+    text('PORT 0' + port.number, 485, 365, 28, port.color);
+  });
+}
+
 function laptop(scene, port) {
   const body = new T.Group();
   body.position.set(laptopX, 0, laptopZ);
@@ -248,89 +371,46 @@ function laptop(scene, port) {
   body.scale.setScalar(laptopScale);
   scene.add(body);
   decal(scene, shadow, laptopX + .1, .005, laptopZ + .22, 6.2, 5);
-  const shell = metal(0x434e58, .5, .42);
-  block(body, shell, 0, .06, 0, 1.8, .1, 1.3, .04);
-  // keyboard deck: key grid and trackpad drawn on one texture
-  const deck = texture(512, 360, (ctx, w, h) => {
-    ctx.fillStyle = '#0f151a';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#27333c';
-    const cols = 14, keyW = (w - 36) / cols;
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < cols; col++) ctx.fillRect(20 + col * keyW, 16 + row * 38, keyW - 4, 31);
+  const shell = metal(0x8495a3, .52, .36);
+  const trim = metal(0xb5c9d2, .5, .32);
+  const accent = new T.MeshBasicMaterial({ color: port.color });
+  // Bevelled aluminium deck, dark lower shell and a recessed glass touchpad.
+  block(body, iron, 0, .044, 0, 1.78, .071, 1.28, .034);
+  block(body, shell, 0, .084, 0, 1.8, .056, 1.3, .027);
+  block(body, iron, 0, .112, .354, .594, .006, .342, .003);
+  block(body, metal(0x65798a), 0, .115, .354, .572, .005, .32, .002);
+  block(body, dark, 0, .084, .648, .34, .035, .01, .005);
+  block(body, accent, 0, .076, .654, .204, .009, .005);
+  laptopKeyboard(body, port.color);
+
+  const grille = texture(48, 384, ctx => {
+    ctx.fillStyle = '#14212b';
+    for (let x = 6; x < 48; x += 12) {
+      for (let y = 6; y < 384; y += 12) ctx.fillRect(x - 4, y - 4, 8, 8);
     }
-    ctx.fillRect(20 + 3 * keyW, 16 + 4 * 38, 7 * keyW - 4, 31); // space bar
-    ctx.fillStyle = '#18222a';
-    ctx.strokeStyle = '#34444f';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(w / 2 - 76, 222, 152, 106, 12);
-    ctx.fill();
-    ctx.stroke();
   });
-  decal(body, deck, 0, .112, .06, 1.6, 1.12);
-  block(body, black, 0, .116, -.6, 1.55, .045, .07);
-  block(body, new T.MeshBasicMaterial({ color: port.color }), 0, .062, .656, .34, .018, .016);
-  // lid, hinged at the back and tilted a little past upright
+  block(body, dark, 0, .12, -.575, 1.49, .04, .065, .019);
+  for (const side of [-1, 1]) {
+    decal(body, grille, side * .807, .114, -.19, .068, .56);
+    disc(body, trim, side * .637, .123, -.578, .038, .27).rotation.z = Math.PI / 2;
+    block(body, dark, side * .9, .065, .29, .006, .034, .107, .003);
+  }
+  disc(body, led, .785, .115, .187, .014, .005);
+  block(body, black, .72, .115, .187, .076, .006, .016, .003);
+
   const lid = new T.Group();
-  lid.position.set(0, .115, -.62);
-  lid.rotation.x = -.3;
+  lid.position.set(0, .125, -.59);
+  lid.rotation.x = -.34;
   lid.userData.device = 'laptop';
   body.add(lid);
-  block(lid, shell, 0, .62, 0, 1.8, 1.24, .05, .03);
-  block(lid, black, 0, .62, .03, 1.72, 1.14, .012);
-  const drawScreen = alert => texture(640, 400, (ctx, w, h) => {
-    ctx.fillStyle = alert ? '#1a0b0e' : '#09100e';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = alert ? '#3a1218' : '#152019';
-    ctx.fillRect(0, 0, w, 36);
-    ['#ff6b5e', '#f5b335', '#54ed88'].forEach((color, i) => {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(20 + i * 20, 18, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.font = 'bold 21px monospace';
-    ctx.textBaseline = 'middle';
-    if (alert) {
-      // large, because the whole screen is only about 140 px wide in the default view
-      ctx.fillStyle = '#ff5f6d';
-      ctx.font = 'bold 100px monospace';
-      ctx.fillText('ALERT', 24, 120, w - 48);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 58px monospace';
-      ctx.fillText('SQL INJECTION', 24, 200, w - 48);
-      ctx.fillStyle = '#ffc2c8';
-      ctx.font = 'bold 38px monospace';
-      ctx.fillText('.5 -> .6 : port 80', 24, 262, w - 48);
-      ctx.fillStyle = '#ff5f6d';
-      ctx.fillRect(24, 300, 8, 64);
-      ctx.fillStyle = '#f2dfe2';
-      ctx.font = 'bold 30px monospace';
-      ctx.fillText('SEVERITY 1', 46, 322, w - 70);
-      ctx.fillText('simulated', 46, 354, w - 70);
-      return;
-    }
-    const lines = [
-      ['#54ed88', 'admin@laptop:~$ ssh pi@192.168.10.6'],
-      ['#8da39a', 'Connected to victim'],
-      ['#54ed88', 'admin@laptop:~$ ping 192.168.10.1'],
-      ['#8da39a', '64 bytes from 192.168.10.1: ttl=64'],
-      ['#54ed88', 'admin@laptop:~$ _'],
-    ];
-    lines.forEach(([color, text], i) => {
-      ctx.fillStyle = color;
-      ctx.fillText(text, 22, 72 + i * 38, w - 44);
-    });
-    ctx.fillStyle = port.color;
-    ctx.fillRect(22, h - 58, 6, 34);
-    ctx.font = 'bold 20px monospace';
-    ctx.fillText('SOC console · 192.168.10.2', 40, h - 41, w - 60);
-  });
-  const normalScreen = drawScreen(false);
-  const alertScreen = drawScreen(true);
-  const face = mesh(lid, new T.PlaneGeometry(1.62, 1.02), new T.MeshBasicMaterial({ map: normalScreen }), 0, .62, .04);
-  face.userData.device = 'laptop';
+  block(lid, shell, 0, .61, 0, 1.8, 1.22, .046, .022);
+  block(lid, dark, 0, .61, .023, 1.778, 1.2, .019, .009);
+  disc(lid, iron, 0, 1.174, .033, .018, .005).rotation.x = Math.PI / 2;
+  disc(lid, dark, 0, 1.174, .036, .011, .004).rotation.x = Math.PI / 2;
+  block(lid, trim, 0, .05, .034, .14, .009, .003);
+  const normalScreen = laptopScreen(port, false);
+  const alertScreen = laptopScreen(port, true);
+  const face = mesh(lid, new T.PlaneGeometry(1.69, 1.056), new T.MeshBasicMaterial({ map: normalScreen }), 0, .615, .034);
   // Ethernet port on the left edge, facing the switch
   const side = new T.Group();
   side.position.set(laptopJackX, .06, 0);
