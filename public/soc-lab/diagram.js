@@ -12,6 +12,7 @@ const socketBottom = 212;
 
 const wires = {
   2: { d: `M${socketX(2)} 104 V${socketTop}` }, // router → switch
+  3: { d: `M${socketX(3)} ${socketTop - 2} C${socketX(3)} 146 100 150 100 112` }, // switch → admin laptop, passing under the router
   4: { d: `M${socketX(4)} ${socketBottom} C${socketX(4)} 270 110 254 110 306` },
   5: { d: `M${socketX(5)} ${socketBottom} C${socketX(5)} 270 300 254 300 306` },
   6: { d: `M${socketX(6)} ${socketBottom} C${socketX(6)} 262 462 262 462 306` },
@@ -73,11 +74,6 @@ export function createDiagram(container, ports, choose, formatAddress) {
   offkit.append(manager, searcher);
   container.append(offkit);
 
-  const laptops = html('div', 'diagram-laptops');
-  laptops.append(html('strong', null, 'Laptops'), html('small', null, '.7+ · ports 03, 08'));
-  place(laptops, 100, 78);
-  container.append(laptops);
-
   const internet = html('div', 'diagram-internet');
   internet.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="./step-icons.svg#globe"/></svg>Internet';
   place(internet, socketX(2), 24);
@@ -86,6 +82,7 @@ export function createDiagram(container, ports, choose, formatAddress) {
   // nodes
   const nodes = [
     ['router', 'Internet router', 'Gateway · ' + formatAddress(byNumber.get(2)), socketX(2), 78],
+    ['laptop', 'Laptop', 'Admin · DHCP .7+', 100, 78],
     ['switch', 'Managed switch', '8 ports', 300, 192],
     ['victim', 'Victim Pi', 'DVWA · ' + formatAddress(byNumber.get(4)), 110, 340],
     ['attacker', 'Attacker Pi', 'Raspberry Pi · ' + formatAddress(byNumber.get(5)), 300, 340],

@@ -2,28 +2,33 @@ import { createDiagram } from './diagram.js';
 
 const ports = [
   {
-    number: 2, name: 'Internet router', color: '#ffd86e', host: 1, device: 'router',
+    number: 2, name: 'Internet router', color: '#ffd86e', host: 1, device: 'router', legend: 'Uplink',
     addressName: 'Router · Default gateway',
     title: 'Internet uplink · Default gateway',
     text: 'Connect the router’s WAN port to your internet connection and its LAN port to switch port 2. Its LAN address is the default gateway for the lab. Keep inbound internet traffic blocked.',
   },
   {
-    number: 4, name: 'Victim Pi', color: '#64c4ff', host: 6, device: 'victim',
+    number: 3, name: 'Admin laptop', color: '#f08fc0', address: '192.168.10.7+ · DHCP', device: 'laptop', legend: 'Laptop',
+    title: 'Laptop · Admin workstation',
+    text: 'Connect your laptop to port 3 (port 8 works too). It takes a DHCP address from the router and is where you configure the switch, open an SSH session on each Pi and read the monitoring console. Its traffic is not mirrored.',
+  },
+  {
+    number: 4, name: 'Victim Pi', color: '#64c4ff', host: 6, device: 'victim', legend: 'Victim',
     title: 'Raspberry Pi · Victim',
     text: 'This Pi hosts the workshop’s DVWA web app. Connect its Ethernet port to port 4. The switch copies its traffic to the monitor interface on port 7.',
   },
   {
-    number: 5, name: 'Attacker Pi', color: '#ffad69', host: 5, device: 'attacker',
+    number: 5, name: 'Attacker Pi', color: '#ffad69', host: 5, device: 'attacker', legend: 'Attacker',
     title: 'Raspberry Pi · Attacker',
     text: 'This Pi is the traffic source in the isolated workshop network. Connect it to port 5. Its traffic also goes to the sensor through the mirror on port 7.',
   },
   {
-    number: 6, name: 'Sensor · Management', color: '#bb9aff', host: 4, device: 'sensor',
+    number: 6, name: 'Sensor · Management', color: '#bb9aff', host: 4, device: 'sensor', legend: 'Mgmt',
     title: 'Mini PC · Management NIC',
     text: 'Use the first Ethernet interface to join the monitoring grid (Security Onion in this lab). Give this interface the sensor’s static address and use the lab gateway to reach the Manager.',
   },
   {
-    number: 7, name: 'Sensor · Monitor', color: '#54ed88', device: 'sensor',
+    number: 7, name: 'Sensor · Monitor', color: '#54ed88', device: 'sensor', legend: 'Mirror',
     title: 'Mini PC · Monitor NIC',
     text: 'Connect the second Ethernet interface to port 7. It receives copies from ports 4 and 5. Leave the interface unnumbered so it can listen passively.',
   },
@@ -35,7 +40,7 @@ const topView = $('#top');
 const mode2D = $('#view-2d');
 const mode3D = $('#view-3d');
 const base = '192.168.10.';
-const formatAddress = port => port.host ? base + port.host : 'Mirror · No IP';
+const formatAddress = port => port.address ?? (port.host ? base + port.host : 'Mirror · No IP');
 let mode = '3d';
 let selected = null;
 const scenarioSteps = [
@@ -65,18 +70,19 @@ for (const port of ports) {
   const jack = element('span', String(port.number).padStart(2, '0'));
   jack.className = 'jack';
   jack.setAttribute('aria-hidden', 'true');
-  button.append(jack, info, element('em', port.number === 7 ? 'Mirror' : port.number === 2 ? 'Uplink' : port.number === 6 ? 'Mgmt' : 'Access'));
+  button.append(jack, info, element('em', port.number === 7 ? 'Mirror' : port.number === 2 ? 'Uplink' : port.number === 6 ? 'Mgmt' : port.number === 3 ? 'Admin' : 'Access'));
   button.setAttribute('aria-label', port.name + ', port ' + port.number);
   button.addEventListener('click', () => choose(selected === port ? null : port));
   $('#ports').append(button);
   port.button = button;
 }
 
-for (const [label, tone] of [['Uplink', ports[0].color], ['Victim', ports[1].color], ['Attacker', ports[2].color], ['Mgmt', ports[3].color], ['Mirror', ports[4].color]]) {
-  const item = element('li', label);
-  item.style.setProperty('--tone', tone);
+for (const port of ports) {
+  const item = element('li', port.legend);
+  item.style.setProperty('--tone', port.color);
   $('#legend').append(item);
 }
+$('.count').textContent = ports.length + ' links';
 
 let counter = 0;
 function setTraffic(play) {
@@ -167,7 +173,8 @@ function choose(port) {
 
 function addressPlan() {
   $('#subnet').textContent = base + '0/24';
-  const [router, victim, attacker, management, monitor] = ports;
+  const at = number => ports.find(port => port.number === number);
+  const [router, laptop, victim, attacker, management, monitor] = [2, 3, 4, 5, 6, 7].map(at);
   const grey = '#9fb0aa';
   // sorted by address, so the list reads like the subnet map above it
   const hosts = [
@@ -177,7 +184,7 @@ function addressPlan() {
     { name: management.name, ip: '.' + management.host, port: 'Port 06', role: 'Static', tone: management.color },
     { name: attacker.name, ip: '.' + attacker.host, port: 'Port 05', role: 'Lab host', tone: attacker.color },
     { name: victim.name, ip: '.' + victim.host, port: 'Port 04', role: 'Lab host', tone: victim.color },
-    { name: 'Laptop pool', ip: '.7+', port: 'Ports 03 · 08', role: 'Clients', tone: grey },
+    { name: 'Laptop pool', ip: '.7+', port: 'Ports 03 · 08', role: 'Clients', tone: laptop.color },
     { name: monitor.name, ip: null, port: 'Port 07', role: 'Passive', tone: monitor.color },
   ];
   const map = $('#ip-map');

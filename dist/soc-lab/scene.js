@@ -19,6 +19,7 @@ export function createLab(canvas, labels, ports, choose, ui) {
   const deviceLabels = [
     ['router', 'Internet router', 'Router', -5.48, .93, -5.58, colors.get(2)],
     ['switch', 'Switch', 'Switch', 0, 1.1, -4.87, '#b6c8ce'],
+    ['laptop', 'Laptop', 'Laptop', -6.5, .08, .78, colors.get(3)],
     ['victim', 'Victim Pi', 'Victim', -4.02, .08, 4.67, colors.get(4)],
     ['attacker', 'Attacker Pi', 'Attacker', -.76, .08, 4.67, colors.get(5)],
     ['sensor', 'Sensor', 'Sensor', 3.18, .08, 4.94, colors.get(7)],

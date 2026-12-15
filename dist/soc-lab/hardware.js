@@ -234,6 +234,90 @@ function sensor(scene) {
   }
 }
 
+
+// The admin laptop: open on the bench, screen towards the viewer, cabled into switch port 3.
+const laptopX = -6.5;
+const laptopZ = -.45;
+const laptopScale = 1.2;
+
+function laptop(scene, port) {
+  const body = new T.Group();
+  body.position.set(laptopX, 0, laptopZ);
+  body.userData.device = 'laptop';
+  body.scale.setScalar(laptopScale);
+  scene.add(body);
+  decal(scene, shadow, laptopX + .08, .005, laptopZ + .14, 3.7, 3);
+  const shell = metal(0x434e58, .5, .42);
+  block(body, shell, 0, .06, 0, 1.8, .1, 1.3, .04);
+  // keyboard deck: key grid and trackpad drawn on one texture
+  const deck = texture(512, 360, (ctx, w, h) => {
+    ctx.fillStyle = '#0f151a';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#27333c';
+    const cols = 14, keyW = (w - 36) / cols;
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < cols; col++) ctx.fillRect(20 + col * keyW, 16 + row * 38, keyW - 4, 31);
+    }
+    ctx.fillRect(20 + 3 * keyW, 16 + 4 * 38, 7 * keyW - 4, 31); // space bar
+    ctx.fillStyle = '#18222a';
+    ctx.strokeStyle = '#34444f';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - 76, 222, 152, 106, 12);
+    ctx.fill();
+    ctx.stroke();
+  });
+  decal(body, deck, 0, .112, .06, 1.6, 1.12);
+  block(body, black, 0, .116, -.6, 1.55, .045, .07);
+  block(body, new T.MeshBasicMaterial({ color: port.color }), 0, .062, .656, .34, .018, .016);
+  // lid, hinged at the back and tilted a little past upright
+  const lid = new T.Group();
+  lid.position.set(0, .115, -.62);
+  lid.rotation.x = -.3;
+  lid.userData.device = 'laptop';
+  body.add(lid);
+  block(lid, shell, 0, .62, 0, 1.8, 1.24, .05, .03);
+  block(lid, black, 0, .62, .03, 1.72, 1.14, .012);
+  const screen = texture(640, 400, (ctx, w, h) => {
+    ctx.fillStyle = '#09100e';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#152019';
+    ctx.fillRect(0, 0, w, 36);
+    ['#ff6b5e', '#f5b335', '#54ed88'].forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(20 + i * 20, 18, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.font = 'bold 21px monospace';
+    ctx.textBaseline = 'middle';
+    const lines = [
+      ['#54ed88', 'admin@laptop:~$ ssh pi@192.168.10.6'],
+      ['#8da39a', 'Connected to victim'],
+      ['#54ed88', 'admin@laptop:~$ ping 192.168.10.1'],
+      ['#8da39a', '64 bytes from 192.168.10.1: ttl=64'],
+      ['#54ed88', 'admin@laptop:~$ _'],
+    ];
+    lines.forEach(([color, text], i) => {
+      ctx.fillStyle = color;
+      ctx.fillText(text, 22, 72 + i * 38, w - 44);
+    });
+    ctx.fillStyle = port.color;
+    ctx.fillRect(22, h - 58, 6, 34);
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText('SOC console · 192.168.10.2', 40, h - 41, w - 60);
+  });
+  const face = mesh(lid, new T.PlaneGeometry(1.62, 1.02), new T.MeshBasicMaterial({ map: screen }), 0, .62, .04);
+  face.userData.device = 'laptop';
+  // Ethernet port on the right edge, facing the switch
+  const side = new T.Group();
+  side.position.set(.9, .06, 0);
+  side.rotation.y = Math.PI / 2;
+  side.scale.setScalar(.3);
+  body.add(side);
+  jack(side, 0, 0, 0, 1, true);
+}
+
 export function buildHardware(scene, ports) {
   makeWorkbench(scene);
   internetRouter(scene, ports.find(port => port.device === 'router'));
@@ -241,6 +325,7 @@ export function buildHardware(scene, ports) {
   pi(scene, 'victim', -3.88);
   pi(scene, 'attacker', -.95);
   sensor(scene);
+  laptop(scene, ports.find(port => port.device === 'laptop'));
   const ends = new Map([[4, [-3.32, .48]], [5, [-.39, .48]], [6, [2.32, .6]], [7, [3.98, .6]]]);
   return ports.map(port => {
     const x = portX(port.number);
@@ -253,6 +338,15 @@ export function buildHardware(scene, ports) {
         new T.Vector3(-3.57, .15, -.66),
         new T.Vector3(routerX + routerLan, .22, -1.48),
         new T.Vector3(routerX + routerLan, routerHeight, routerZ + routerFront + .31),
+      ]);
+    } else if (port.device === 'laptop') {
+      curve = new T.CatmullRomCurve3([
+        start,
+        new T.Vector3(x - .06, .5, -.55),
+        new T.Vector3(-1.4, .32, laptopZ),
+        new T.Vector3(-3, .16, laptopZ + .02),
+        new T.Vector3(-4.6, .11, laptopZ),
+        new T.Vector3(laptopX + 1.3, .1, laptopZ),
       ]);
     } else {
       const [end, height] = ends.get(port.number);

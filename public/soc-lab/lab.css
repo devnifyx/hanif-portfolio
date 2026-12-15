@@ -184,7 +184,7 @@ canvas:active { cursor: grabbing; }
 .show-span .diagram-span { opacity: .95; animation: dash 1s linear infinite; filter: drop-shadow(0 0 4px #54ed88); }
 @keyframes dash { to { stroke-dashoffset: -18; } }
 
-.diagram-node, .diagram-port, .diagram-laptops, .diagram-internet, .diagram-pulse { position: absolute; transform: translate(-50%, -50%); }
+.diagram-node, .diagram-port, .diagram-internet, .diagram-pulse { position: absolute; transform: translate(-50%, -50%); }
 .diagram-node {
   display: grid; align-content: center; justify-items: center; gap: 2px; width: 26%; height: 17%; min-height: 46px; padding: 3px;
   line-height: 1.2; border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--line)); border-radius: 11px;
@@ -237,12 +237,6 @@ button.diagram-port:hover, .diagram-port[aria-pressed=true] {
   font: 500 11px var(--mono); color: var(--muted); letter-spacing: .04em;
 }
 .diagram-internet svg { width: 13px; height: 13px; fill: none; stroke: #ffd86e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.diagram-laptops {
-  display: grid; justify-items: center; gap: 1px; width: 22%; padding: 7px 4px; border-radius: 10px;
-  border: 1px dashed #3d4d46; background: rgba(14, 21, 18, .6); text-align: center;
-}
-.diagram-laptops strong { font: 600 12.5px var(--display); color: #c9d6d1; }
-.diagram-laptops small { font: 10px var(--mono); color: var(--dim); }
 .diagram-offkit {
   position: absolute; left: 76%; top: 19.5%; transform: translateY(-50%); width: 23%; display: grid; gap: 5px; padding: 14px 7px 7px;
   border: 1px dashed #4b5e56; border-radius: 12px; background: rgba(14, 21, 18, .55); transition: border-color .3s, box-shadow .3s;
@@ -576,9 +570,7 @@ aside { animation-delay: .22s; }
   .diagram-node small { font-size: 9px; }
   .diagram-port { width: 21px; height: 24px; font-size: 8.5px; border-radius: 4px; }
   .diagram-port::after { top: 2px; right: 2px; width: 3px; height: 3px; }
-  .diagram-laptops { padding: 4px 2px; }
-  .diagram-laptops strong { font-size: 10.5px; }
-  .diagram-laptops small, .offkit-label { font-size: 8px; }
+  .offkit-label { font-size: 8px; }
   .offkit-node { padding: 2px 5px; }
   .offkit-node strong { font-size: 9.5px; }
   .offkit-node small { font-size: 9px; }
