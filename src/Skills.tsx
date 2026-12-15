@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, CodeXml, FolderGit2, Layers, Wrench } from 'lucide-react';
 import { projects, skillDomains } from './data';
 import { CountUp, SectionHead, icons, useReveal } from './ui';
+import { ToolIcon } from './ToolIcon';
 
 const totalSkills = new Set(skillDomains.flatMap(d => d.tools.map(t => t.name))).size;
 
@@ -59,7 +60,7 @@ export function Skills() {
               <p className="col-label"><span className="dot" /> Tools &amp; Technologies</p>
               <ul className="tool-grid">
                 {d.tools.map(t => (
-                  <li key={t.name}><span className={'tool-logo tone-' + t.tone}>{t.name.slice(0, 2)}</span>{t.name}</li>
+                  <li key={t.name}><ToolIcon name={t.name} tone={t.tone} />{t.name}</li>
                 ))}
               </ul>
             </div>
