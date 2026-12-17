@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 export const themes = {
   cyber: { label: 'Cyber', icon: '/assets/kubus-zamrud.svg' },
-  klasik: { label: 'Melayu Klasik', icon: '/assets/klasik/bunga.svg' },
+  klasik: { label: 'Melayu Klasik', icon: '/assets/klasik/bunga.png' },
 };
 
 export type Theme = keyof typeof themes;
@@ -16,7 +16,10 @@ export function useTheme() {
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href = themes[theme].icon;
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!;
+    favicon.type = theme === 'klasik' ? 'image/png' : 'image/svg+xml';
+    favicon.sizes.value = theme === 'klasik' ? '128x128' : 'any';
+    favicon.href = themes[theme].icon;
     document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
       getComputedStyle(root).getPropertyValue('--bg').trim();
     if (anchor.current) {

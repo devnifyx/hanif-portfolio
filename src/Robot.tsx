@@ -47,7 +47,7 @@ export function Robot({ klasik }: { klasik: boolean }) {
     <div className="robot">
       {say !== null && <p className="robot-bubble" role="status">{lines[say]}</p>}
       <button type="button" className="robot-btn" aria-label="Talk to the site mascot" onClick={() => setSay(s => ((s ?? -1) + 1) % lines.length)}>
-        <svg viewBox={klasik ? '0 -24 120 134' : '0 0 120 110'} width="96" height="88" aria-hidden="true">
+        <svg viewBox={klasik ? '0 -39 120 149' : '0 0 120 110'} width="96" height="88" aria-hidden="true">
           <defs>
             <linearGradient id="rb-head" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={klasik ? '#692321' : '#2a3136'} /><stop offset="1" stopColor={klasik ? '#211112' : '#14181b'} />
@@ -68,15 +68,7 @@ export function Robot({ klasik }: { klasik: boolean }) {
           <ellipse cx="34" cy="70" rx="4.5" ry="2.5" fill="#ff5d7a" opacity=".55" />
           <ellipse cx="86" cy="70" rx="4.5" ry="2.5" fill="#ff5d7a" opacity=".55" />
           <rect x="44" y="94" width="32" height="10" rx="5" fill="#1b2023" stroke="var(--accent)" strokeOpacity=".4" />
-          {klasik && (
-            <g stroke="var(--accent)" strokeWidth="1.8" strokeLinejoin="round">
-              <path fill="#360d14" d="M19 40 15 9 45 15 80-22 94 9 103 14 99 36Q55 21 19 40Z" />
-              <path fill="#922d24" d="M19 39Q32 16 80-22L75 0 94 9Q57 14 19 39Z" />
-              <path fill="#49121b" d="M19 40Q53 6 103 14L99 36Q55 21 19 40Z" />
-              <path strokeWidth="3" d="M22 36Q63 12 102 20M42 16 75 0" />
-              <path fill="var(--bright)" stroke="none" d="m68 18 4 5-5 5-4-5Zm14 1 3 4-4 4-3-4Zm12 2 2 3-3 3-2-3ZM57 21l4 4-5 5-4-4Z" />
-            </g>
-          )}
+          {klasik && <image href="/assets/klasik/tanjak.webp" x="0" y="-39" width="120" height="80" />}
         </svg>
       </button>
     </div>

@@ -45,7 +45,7 @@ export function Hero({ klasik }: { klasik: boolean }) {
           {klasik ? <>
             <p className="hero-kicker" lang="ms"><span className="kicker-line" />Salam perkenalan</p>
             <h1 id="hero-heading" className="hero-title">
-              {first} <em>{last}<img src="/assets/klasik/keris.svg" alt="" /></em>
+              {first} <em>{last}<img src="/assets/klasik/keris.webp" width="756" height="252" alt="" /></em>
             </h1>
             <RoleCycler klasik />
           </> : <>
