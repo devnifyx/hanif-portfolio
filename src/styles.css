@@ -164,6 +164,16 @@ a.tag-chip:hover { background: var(--a20); }
 .projects-links a:is(:hover, :focus-visible) { background: var(--a10); }
 .projects-links svg { color: var(--accent); }
 .theme-menu { flex: none; }
+/* Desktop header: the menu is centred between the name and the theme button, so a different font or
+   letter-spacing in one theme cannot push the menu sideways when the theme changes. */
+.site-menu > a, .projects-menu summary { line-height: 15px; }
+@media (min-width: 981px) {
+  .header-inner { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+  .brand { justify-self: start; }
+  .site-menu { grid-column: 2; }
+  .theme-menu { grid-column: 3; justify-self: end; }
+  .theme-menu summary { min-width: 118px; justify-content: center; }
+}
 .theme-menu summary {
   height: 40px; padding: 0 12px; gap: 8px; border: 1px solid var(--a35); border-radius: 8px;
   color: var(--accent); background: var(--a10); font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .1em;
