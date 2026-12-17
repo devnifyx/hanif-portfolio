@@ -48,7 +48,9 @@ createRoot(document.getElementById('root')!).render(<Portfolio />);
 history.scrollRestoration = 'manual';
 const scrollKey = 'portfolio-scroll';
 const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-const savedScroll = navigation && navigation.type !== 'navigate' ? Number(sessionStorage.getItem(scrollKey)) : 0;
+// Storage can throw (blocked cookies, some private modes); the page must still work without it.
+const readSaved = () => { try { return Number(sessionStorage.getItem(scrollKey)); } catch { return 0; } };
+const savedScroll = navigation && navigation.type !== 'navigate' ? readSaved() : 0;
 let saving = !savedScroll;
 
 if (savedScroll > 0) {
@@ -84,7 +86,9 @@ if (savedScroll > 0) {
   const jump = () => {
     const target = document.getElementById(id);
     if (!target) {
-      if (id && performance.now() - startedAt < 1500) setTimeout(jump, 40);
+      // keep waiting only while the page is still being drawn; a hash that matches nothing should not blank the page
+      const drawn = !!document.getElementById('home');
+      if (id && !drawn && performance.now() - startedAt < 1500) setTimeout(jump, 40);
       else reveal();
       return;
     }
@@ -102,7 +106,8 @@ if (savedScroll > 0) {
 
 let saveFrame: number | undefined;
 const save = () => {
-  if (saving) sessionStorage.setItem(scrollKey, String(Math.round(scrollY)));
+  if (!saving) return;
+  try { sessionStorage.setItem(scrollKey, String(Math.round(scrollY))); } catch { /* ignore */ }
 };
 addEventListener('scroll', () => { saveFrame ??= requestAnimationFrame(() => { saveFrame = undefined; save(); }); }, { passive: true });
 addEventListener('pagehide', save);
