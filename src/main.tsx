@@ -55,6 +55,7 @@ if (savedScroll > 0) {
   // give up as soon as the visitor scrolls themselves
   const stop = () => {
     saving = true;
+    document.documentElement.classList.remove('restoring');
     for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(name, stop);
   };
   for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(name, stop, { passive: true });

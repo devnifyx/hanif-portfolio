@@ -27,6 +27,17 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
   <link rel="icon" href="/assets/kubus-zamrud.svg" type="image/svg+xml" sizes="any">
+  <!-- On a refresh the page is hidden until the saved scroll position is restored (see src/main.tsx), so the top of the page never flashes. -->
+  <style>html.restoring #root { visibility: hidden; }</style>
+  <script>
+    try {
+      var nav = performance.getEntriesByType('navigation')[0];
+      if (nav && nav.type !== 'navigate' && Number(sessionStorage.getItem('portfolio-scroll')) > 0) {
+        document.documentElement.classList.add('restoring');
+        setTimeout(function () { document.documentElement.classList.remove('restoring'); }, 3500);
+      }
+    } catch (e) {}
+  </script>
   <script type="module" src="/src/main.tsx"></script>
 </head>
 <body>
