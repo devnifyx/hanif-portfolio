@@ -71,16 +71,33 @@ if (savedScroll > 0) {
   setTimeout(restore, 60);
   addEventListener('load', () => setTimeout(restore, 50), { once: true });
 } else if (location.hash.length > 1) {
-  // Deep links (e.g. from the Cyber Office) point at sections that only exist after the first render.
-  setTimeout(() => {
-    let id: string;
-    try {
-      id = decodeURIComponent(location.hash.slice(1));
-    } catch {
-      return; // malformed escape such as #%E0: nothing to scroll to
+  // Deep links (e.g. from the Cyber Office, or "Back to projects" from a lab page) point at sections that only exist
+  // after the first render. The page stays hidden (see public/boot.js) until the jump is done.
+  let id = '';
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    // malformed escape such as #%E0: nothing to scroll to
+  }
+  const reveal = () => document.documentElement.classList.remove('restoring');
+  const startedAt = performance.now();
+  const jump = () => {
+    const target = document.getElementById(id);
+    if (!target) {
+      if (id && performance.now() - startedAt < 1500) setTimeout(jump, 40);
+      else reveal();
+      return;
     }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
-  }, 120);
+    target.scrollIntoView({ behavior: 'instant' });
+    reveal();
+    // fonts and images can still move the section, so line it up once more when everything has loaded
+    let userScrolled = false;
+    for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(name, () => { userScrolled = true; }, { once: true, passive: true });
+    addEventListener('load', () => {
+      if (!userScrolled && Math.abs(target.getBoundingClientRect().top) > 150) target.scrollIntoView({ behavior: 'instant' });
+    }, { once: true });
+  };
+  jump();
 }
 
 let saveFrame: number | undefined;
