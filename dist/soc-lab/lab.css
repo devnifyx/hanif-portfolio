@@ -238,7 +238,7 @@ button.diagram-port:hover, .diagram-port[aria-pressed=true] {
 }
 .diagram-internet svg { width: 13px; height: 13px; fill: none; stroke: #ffd86e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .diagram-offkit {
-  position: absolute; left: 76%; top: 19.5%; transform: translateY(-50%); width: 23%; display: grid; gap: 5px; padding: 14px 7px 7px;
+  position: absolute; left: 1%; top: 19.5%; transform: translateY(-50%); width: 23%; display: grid; gap: 5px; padding: 14px 7px 7px;
   border: 1px dashed #4b5e56; border-radius: 12px; background: rgba(14, 21, 18, .55); transition: border-color .3s, box-shadow .3s;
 }
 .show-offkit .diagram-offkit { border-color: #bb9aff; box-shadow: 0 0 24px -8px #bb9aff; }
@@ -584,7 +584,7 @@ aside { animation-delay: .22s; }
   .diagram-switch strong { font-size: 10px; white-space: nowrap; }
   .diagram-switch small { display: none; }
   .diagram-node small { font-size: 8.5px; }
-  .diagram-offkit { left: 72%; width: 28%; padding: 10px 4px 4px; gap: 3px; }
+  .diagram-offkit { left: 0; width: 28%; padding: 10px 4px 4px; gap: 3px; }
   .diagram-internet svg { width: 10px; height: 10px; }
   .offkit-label .lg { display: none; }
   .offkit-label { left: 6px; padding: 0 4px; }

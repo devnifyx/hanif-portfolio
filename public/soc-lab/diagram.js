@@ -12,7 +12,7 @@ const socketBottom = 212;
 
 const wires = {
   2: { d: `M${socketX(2)} 104 V${socketTop}` }, // router → switch
-  3: { d: `M${socketX(3)} ${socketTop - 2} C${socketX(3)} 146 100 150 100 112` }, // switch → admin laptop, passing under the router
+  3: { d: `M${socketX(3)} ${socketTop - 2} C${socketX(3)} 146 500 150 500 112` }, // switch → admin laptop, on the right like the 3D bench
   4: { d: `M${socketX(4)} ${socketBottom} C${socketX(4)} 270 110 254 110 306` },
   5: { d: `M${socketX(5)} ${socketBottom} C${socketX(5)} 270 300 254 300 306` },
   6: { d: `M${socketX(6)} ${socketBottom} C${socketX(6)} 262 462 262 462 306` },
@@ -20,7 +20,7 @@ const wires = {
 };
 const extras = {
   internet: `M${socketX(2)} 36 V52`,
-  offkit: `M${socketX(2) + 87} 78 H458`,
+  offkit: `M${socketX(2) - 87} 78 H142`,
   span4: `M${socketX(4)} ${socketTop - 2} C${socketX(4)} 152 ${socketX(7)} 152 ${socketX(7)} ${socketTop - 2}`,
   span5: `M${socketX(5)} ${socketTop - 2} C${socketX(5)} 160 ${socketX(7)} 160 ${socketX(7)} ${socketTop - 2}`,
   backplane: `M${socketX(6)} ${socketBottom - 4} C${socketX(6)} 196 ${socketX(2)} 196 ${socketX(2)} ${socketTop + 4}`,
@@ -83,7 +83,7 @@ export function createDiagram(container, ports, choose, formatAddress) {
   // nodes
   const nodes = [
     ['router', 'Internet router', 'Gateway · ' + formatAddress(byNumber.get(2)), socketX(2), 78],
-    ['laptop', 'Laptop', 'Admin · DHCP .7+', 100, 78],
+    ['laptop', 'Laptop', 'Admin · DHCP .7+', 500, 78],
     ['switch', 'Managed switch', '8 ports', 300, 192],
     ['victim', 'Victim Pi', 'DVWA · ' + formatAddress(byNumber.get(4)), 110, 340],
     ['attacker', 'Attacker Pi', 'Raspberry Pi · ' + formatAddress(byNumber.get(5)), 300, 340],
