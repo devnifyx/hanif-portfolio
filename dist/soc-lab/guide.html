@@ -7,9 +7,7 @@
   <title>Lab Guide · SOC Lab · Muhammad Hanif</title>
   <meta name="description" content="A step-by-step guide to build the SOC lab: a managed switch with port mirroring, two Raspberry Pis (victim and attacker) and a dual-NIC network sensor, with commands and checks.">
   <link rel="icon" href="/assets/kubus-zamrud.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="./lab.css">
   <link rel="stylesheet" href="./guide.css">
 </head>
@@ -83,7 +81,7 @@
           </ul>
           <div class="callout warn" role="note">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/icons.svg#triangle-alert"/></svg>
-            <div><strong>Keep it isolated and legal.</strong> DVWA is deliberately vulnerable and the attacker Pi runs scanners. Keep the lab off the internet, never connect it to a network you care about, and only test machines you own.</div>
+            <div><strong>Keep it isolated and legal.</strong> DVWA is deliberately vulnerable and the attacker Pi runs scanners. The lab may reach out to the internet to install packages, but nothing on the internet may reach in: no port forwards, no UPnP, no DMZ host. Never connect it to a network you care about, and only test machines you own.</div>
           </div>
         </section>
 
@@ -162,7 +160,7 @@
           <ol class="g-steps">
             <li>Set the router’s LAN address to <code>192.168.10.1</code> with netmask <code>255.255.255.0</code>.</li>
             <li>Set the DHCP pool to <code>192.168.10.7</code> to <code>192.168.10.99</code>. Keeping the pool above <code>.6</code> stops DHCP from handing out the fixed lab addresses.</li>
-            <li>Check the router reaches the internet. Do not create any port forwards.</li>
+            <li>Check the router reaches the internet; the Pis only need it to install packages. Do not create any port forwards, and turn off UPnP and any DMZ host. Once everything is installed you can unplug the router’s internet cable.</li>
           </ol>
           <label class="g-done"><input type="checkbox" data-step="router"><span>The router serves the lab subnet</span></label>
         </section>
@@ -183,7 +181,7 @@ sudo apt install -y apache2 mariadb-server php php-mysqli php-gd libapache2-mod-
 sudo git clone https://github.com/digininja/DVWA.git /var/www/html/dvwa
 sudo cp /var/www/html/dvwa/config/config.inc.php.dist /var/www/html/dvwa/config/config.inc.php</code></pre></div>
             </li>
-            <li>Create the database. The values match the sample config, so change the password in both places if you want your own:
+            <li>Create the database. These values match DVWA’s sample config, and <code>p@ssw0rd</code> is public. Use your own password here and in <code>config/config.inc.php</code>:
               <div class="code" data-label="Victim Pi"><pre><code>sudo mariadb -e "CREATE DATABASE dvwa; \
   CREATE USER 'dvwa'@'localhost' IDENTIFIED BY 'p@ssw0rd'; \
   GRANT ALL PRIVILEGES ON dvwa.* TO 'dvwa'@'localhost'; \
@@ -191,7 +189,7 @@ sudo cp /var/www/html/dvwa/config/config.inc.php.dist /var/www/html/dvwa/config/
 sudo chown -R www-data:www-data /var/www/html/dvwa
 sudo systemctl restart apache2</code></pre></div>
             </li>
-            <li>From the laptop open <code>http://192.168.10.6/dvwa/setup.php</code>, press <strong>Create / Reset Database</strong>, then sign in with the default DVWA account (<code>admin</code> / <code>password</code>). Under <em>DVWA Security</em> choose <strong>Low</strong>. If the setup page lists a missing PHP option, fix it and reload.</li>
+            <li>From the laptop open <code>http://192.168.10.6/dvwa/setup.php</code>, press <strong>Create / Reset Database</strong>, then sign in with the default DVWA account (<code>admin</code> / <code>password</code>). Under <em>DVWA Security</em> choose <strong>Low</strong>. If the setup page lists a missing PHP option, fix it and reload. Everyone knows these defaults, so stop the web server when you finish a session (<code>sudo systemctl stop apache2</code>) and never leave DVWA running on a shared network.</li>
           </ol>
           <label class="g-done"><input type="checkbox" data-step="victim"><span>DVWA loads on 192.168.10.6</span></label>
         </section>

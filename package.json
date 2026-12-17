@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify": "tsc --noEmit && node scripts/verify-dist.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

@@ -462,7 +462,7 @@ body.idle { cursor: none; }
   }
   async function show(i, direction) {
     if (busy) { finishTyping(); }
-    i = Math.max(0, Math.min(N - 1, i)); if (i === idx && slide.innerHTML && frames[i].type !== 'tour') { return; }
+    i = Math.max(0, Math.min(N - 1, Math.trunc(i) || 0)); if (i === idx && slide.innerHTML && frames[i].type !== 'tour') { return; }
     var prev = frames[idx], f = frames[i]; idx = i; busy = true; setHud();
     history.replaceState(null, '', '#s' + (idx + 1));
     if (f.type !== 'tour') {

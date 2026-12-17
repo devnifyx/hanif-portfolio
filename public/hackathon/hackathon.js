@@ -177,7 +177,11 @@ const tourHint = el('p', 'tour-hint', 'Turn your phone sideways for a bigger vie
 tourBox.append(tourBar, tourFrame, tourHint);
 document.body.append(tourBox);
 
+// Only this site's own tour decks may be framed: a same-origin path ending in -tour.html.
+const isTourUrl = url => /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+-tour\.html$/.test(url);
+
 function openTour(build, opener) {
+  if (!isTourUrl(build.links.tour)) return;
   tourName.textContent = build.title;
   tourIframe.title = build.title + ' project tour';
   tourNewTab.href = build.links.tour;

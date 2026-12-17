@@ -54,6 +54,8 @@ const KEY = 'soc-lab-guide-steps';
 const boxes = $$('input[data-step]');
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { /* private mode */ }
+// Keep only steps this page has, so stale or edited storage can't push progress past 100%.
+done = new Set([...done].filter((step) => boxes.some((box) => box.dataset.step === step)));
 
 function paint() {
   for (const box of boxes) {

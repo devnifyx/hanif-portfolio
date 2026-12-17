@@ -337,7 +337,7 @@ noscript a { color: var(--primary); }
     $('#sr').textContent = (f.title || f.question || '') + (f.text ? '. ' + f.text : '');
   }
   async function show(i) {
-    i = Math.max(0, Math.min(N - 1, i));
+    i = Math.max(0, Math.min(N - 1, Math.trunc(i) || 0));
     if (i === idx && frames[i].type !== 'tour') return;
     var my = ++seq, f = frames[i]; idx = i; busy = true; finishTyping(); setHud();
     history.replaceState(null, '', '#s' + (idx + 1));

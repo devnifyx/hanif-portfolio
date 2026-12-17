@@ -3,6 +3,9 @@ import { ExternalLink, X } from 'lucide-react';
 
 type Tour = { title: string; url: string; opener: HTMLElement | null };
 
+/** Only this site's own tour decks may be framed: a same-origin path ending in -tour.html. */
+const isTourUrl = (url: string) => /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+-tour\.html$/.test(url);
+
 /**
  * Click handler for a "watch the tour" link. A plain click opens the tour in a window on this page;
  * a ctrl/⌘/shift/middle click keeps the browser's normal "open in a new tab".
@@ -23,6 +26,7 @@ export function TourDialog() {
   useEffect(() => {
     const on = (event: Event) => {
       const next = (event as CustomEvent<Tour>).detail;
+      if (!next || !isTourUrl(next.url)) return;
       opener.current = next.opener;
       setReady(false);
       setTour(next);

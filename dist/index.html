@@ -21,39 +21,14 @@
   <meta name="twitter:title" content="Muhammad Hanif — Threat Intel &amp; OSINT Analyst">
   <meta name="twitter:description" content="Cybersecurity graduate with OSINT & CTI internship experience, building tools to investigate threats. Projects in threat intelligence, OSINT, pentesting and security monitoring.">
   <meta name="twitter:image" content="https://hanif-portfolio.baeee.workers.dev/og-image.jpg?v=2">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script>
-    // Pick the theme before first paint and preload only its portrait.
-    try {
-      if (localStorage.getItem('portfolio-theme') === 'klasik') document.documentElement.dataset.theme = 'klasik';
-    } catch {}
-    const klasik = document.documentElement.dataset.theme === 'klasik';
-    const portrait = klasik ? '/assets/klasik/pendekar' : '/assets/hanif-analyst';
-    const preload = document.createElement('link');
-    preload.rel = 'preload';
-    preload.as = 'image';
-    preload.fetchPriority = 'high';
-    preload.href = portrait + '.webp';
-    preload.imageSrcset = portrait + '-640.webp 640w, ' + portrait + (klasik ? '.webp 960w' : '.webp 800w');
-    preload.imageSizes = '(min-width: 1880px) 800px, min(90vw, 470px)';
-    document.head.append(preload);
-  </script>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
+  <!-- Runs before first paint: theme, portrait preload and scroll-restore guard. Kept in a file (not inline) so the CSP needs no 'unsafe-inline' for scripts. -->
+  <script src="/boot.js"></script>
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="icon" href="/assets/kubus-zamrud.svg" type="image/svg+xml" sizes="any">
   <!-- On a refresh the page is hidden until the saved scroll position is restored (see src/main.tsx), so the top of the page never flashes. -->
   <style>html.restoring #root { visibility: hidden; }</style>
-  <script>
-    try {
-      var nav = performance.getEntriesByType('navigation')[0];
-      if (nav && nav.type !== 'navigate' && Number(sessionStorage.getItem('portfolio-scroll')) > 0) {
-        document.documentElement.classList.add('restoring');
-        setTimeout(function () { document.documentElement.classList.remove('restoring'); }, 3500);
-      }
-    } catch (e) {}
-  </script>
-  <script type="module" crossorigin src="/assets/index-Do098fwO.js"></script>
+  <script type="module" crossorigin src="/assets/index-i8CK_Qwe.js"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-Di1H1jBb.css">
 </head>
 <body>
