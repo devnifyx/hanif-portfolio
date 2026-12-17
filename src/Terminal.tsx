@@ -10,6 +10,8 @@ const sections: Record<string, string> = {
 };
 const tours: Record<string, string> = { lekirrax: '/lekirrax-tour.html', phantom: '/phantom-tour.html' };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+// Own keys only, so typed words like "constructor" don't resolve to Object.prototype members.
+const lookup = (map: Record<string, string>, key: string) => (Object.hasOwn(map, key) ? map[key] : undefined);
 const findProject = (q: string) => projects.find(p => slug(p.title) === slug(q) || slug(p.title).startsWith(slug(q)));
 
 const commands: Record<string, string> = {
@@ -125,14 +127,14 @@ export function Terminal() {
         return [line('ok', `opening ${p.title}…`)];
       }
       case 'tour': {
-        const t = tours[slug(arg)];
+        const t = lookup(tours, slug(arg));
         if (!t) return [line('err', `tour: available tours: ${Object.keys(tours).join(', ')}`)];
         visit(t);
         return [line('ok', `launching ${arg} tour in a new tab…`)];
       }
       case 'goto':
       case 'cd': {
-        const id = sections[slug(arg)];
+        const id = lookup(sections, slug(arg));
         if (!id) return [line('err', `${name}: ${arg || '(none)'}: unknown section. Sections: ${Object.keys(sections).join(', ')}`)];
         go(id);
         return [line('ok', `navigating to ${arg}…`)];

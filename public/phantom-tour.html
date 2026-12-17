@@ -859,12 +859,12 @@ var D = {
   var stage = $('#stage'), slide = $('#slide'), tour = $('#tour'), cam = $('#cam'), shot = $('#shot'), hl = $('#hl'), cap = $('#cap');
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function br(s) { return esc(s).replace(/\n/g, '<br>'); }
   function boardHtml(name) { var t = document.getElementById('b-' + name); return t ? t.innerHTML : ''; }
   /* a real screenshot, fitted (contain) into the 1920x1080 frame */
   function fitShot(name) { var s = SHOTS[name], k = Math.min(1920 / s.w, 1080 / s.h); return { k: k, x: (1920 - s.w * k) / 2, y: (1080 - s.h * k) / 2, w: s.w * k, h: s.h * k }; }
-  function shotHtml(name) { var g = fitShot(name); return '<div class="shotwrap" style="left:' + g.x + 'px;top:' + g.y + 'px;width:' + g.w + 'px;height:' + g.h + 'px"><img alt="Screenshot of PHANTOM" src="' + SHOTS[name].src + '"></div>'; }
+  function shotHtml(name) { var g = fitShot(name); return '<div class="shotwrap" style="left:' + g.x + 'px;top:' + g.y + 'px;width:' + g.w + 'px;height:' + g.h + 'px"><img alt="Screenshot of PHANTOM" src="' + esc(SHOTS[name].src) + '"></div>'; }
   function regionOf(f) {
     if (!f.region) return null;
     if (f.shot) { var g = fitShot(f.shot), r = f.region; return [g.x + r[0] * g.k, g.y + r[1] * g.k, r[2] * g.k, r[3] * g.k]; }
@@ -893,7 +893,7 @@ var D = {
   frames.forEach(function (f, i) { if (i > lastTour && f.type !== 'tour') chapOf[i] = 0; });
   function colourOf(i) { return chapOf[i] ? PAL[(chapOf[i] - 1) % PAL.length] : PAL[0]; }
   function hi(s) { return esc(s).replace(/\[\[(.+?)\]\]/g, '<span class="hi">$1</span>'); }
-  var wm = '<img class="wm" alt="" src="' + LOGO + '">';
+  var wm = '<img class="wm" alt="" src="' + esc(LOGO) + '">';
 
   var IC = {
     box: '<path d="M24 4 L42 14 V34 L24 44 L6 34 V14 Z"/><path d="M6 14 L24 24 L42 14 M24 24 V44"/>',
@@ -972,7 +972,7 @@ var D = {
       case 'modules': return modulesHtml(f);
       case 'stats': return statsHtml(f);
       case 'flow': return flowHtml(f);
-      case 'cover': return '<div class="sl cover">' + wm + '<img class="mark" alt="PHANTOM logo" src="' + LOGO + '"><p class="kick">' + esc(f.kicker) + '</p><h1>' + esc(f.title) + '</h1><p class="lead">' + esc(f.tagline) + '</p>' +
+      case 'cover': return '<div class="sl cover">' + wm + '<img class="mark" alt="PHANTOM logo" src="' + esc(LOGO) + '"><p class="kick">' + esc(f.kicker) + '</p><h1>' + esc(f.title) + '</h1><p class="lead">' + esc(f.tagline) + '</p>' +
         '<div class="byline">' + f.byline.map(function (b, i) { return (i ? '<i></i>' : '') + (i ? '<span>' + esc(b) + '</span>' : '<b>' + esc(b) + '</b>'); }).join('') + '</div></div>';
       case 'statement': return '<div class="sl statement"><p class="kick">' + esc(f.kicker) + '</p><p class="big">' + hi(f.text) + '</p><p class="sub">' + esc(f.sub) + '</p></div>';
       case 'cards': return '<div class="sl"><p class="kick">' + esc(f.kicker) + '</p><h2 class="title">' + esc(f.title) + '</h2><div class="cards3">' +
@@ -990,7 +990,7 @@ var D = {
           f.uses.map(function (u) { return '<span>' + esc(u) + '</span>'; }).join('') + '</div></div></div>';
       case 'agenda': return '<div class="sl agsl"><p class="kick">' + esc(f.kicker) + '</p><h2 class="title">' + esc(f.title) + '</h2><div class="agenda">' +
         f.items.map(function (it, i) { return '<div class="ag" data-go="' + (chapIdx[i + 1] == null ? 0 : chapIdx[i + 1]) + '" title="Jump to chapter ' + (i + 1) + '" style="--c:' + PAL[i % PAL.length] + ';animation-delay:' + (0.06 * i) + 's"><span class="t">' + esc(it.time) + '</span><div><div class="q">' + esc(it.q) + '</div><div class="u">' + esc(it.uses) + '</div></div></div>'; }).join('') + '</div></div>';
-      case 'thanks': return '<div class="sl thanks">' + wm + '<img class="mark" alt="" src="' + LOGO + '"><h1>' + esc(f.title) + '</h1>' + (f.line ? '<p class="line">' + esc(f.line) + '</p>' : '') + '</div>';
+      case 'thanks': return '<div class="sl thanks">' + wm + '<img class="mark" alt="" src="' + esc(LOGO) + '"><h1>' + esc(f.title) + '</h1>' + (f.line ? '<p class="line">' + esc(f.line) + '</p>' : '') + '</div>';
     }
     return '';
   }

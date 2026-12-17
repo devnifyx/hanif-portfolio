@@ -231,7 +231,7 @@ noscript a { color: var(--primary); }
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var VW = view.offsetWidth, VH = view.offsetHeight;
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hi(s) { return esc(s).replace(/\[\[(.+?)\]\]/g, '<span class="hi">$1</span>'); }
 
   /* ---- fit the stage to the window ---- */
@@ -269,9 +269,9 @@ noscript a { color: var(--primary); }
 
   function slideHtml(f, i) {
     switch (f.type) {
-      case 'cover': return '<div class="sl cover"><div class="l"><img class="mark" alt="" src="' + A.logo + '"><h1>' + esc(f.title) + '</h1><p class="lead">' + hi(f.tagline) + '</p>' +
+      case 'cover': return '<div class="sl cover"><div class="l"><img class="mark" alt="" src="' + esc(A.logo) + '"><h1>' + esc(f.title) + '</h1><p class="lead">' + hi(f.tagline) + '</p>' +
         '<div class="byline"><b>' + esc(f.byline[0]) + '</b><span>' + esc(f.byline[1]) + '</span></div></div>' +
-        '<div class="r"><img class="ph a" alt="SemakDulu home screen on a phone" src="' + A.appHome + '"><img class="ph b" alt="A red BAHAYA result on a phone" src="' + A.appVerdict + '"></div></div>';
+        '<div class="r"><img class="ph a" alt="SemakDulu home screen on a phone" src="' + esc(A.appHome) + '"><img class="ph b" alt="A red BAHAYA result on a phone" src="' + esc(A.appVerdict) + '"></div></div>';
       case 'statement': return '<div class="sl statement"><p class="big">' + hi(f.text) + '</p><p class="sub">' + esc(f.sub) + '</p></div>';
       case 'principle': return '<div class="sl"><h2 class="title">' + esc(f.title) + '</h2><div class="prin">' +
         f.items.map(function (c, k) { return '<div class="item" style="--c:var(' + ['--primary', '--ink', '--muted'][k % 3] + ')"><h3>' + esc(c.title) + '</h3><p>' + esc(c.text) + '</p>' + (c.example ? '<div class="ex"><b>' + esc(c.exampleLabel || 'Example') + '</b>' + esc(c.example) + '</div>' : '') + '</div>'; }).join('') + '</div></div>';
@@ -283,10 +283,10 @@ noscript a { color: var(--primary); }
       case 'chapter':
         var dots = ''; for (var k = 1; k <= TOTAL_CH; k++) dots += '<i class="' + (k <= f.n ? 'on' : '') + (k === f.n ? ' now' : '') + '"></i>';
         var thumb = '';
-        for (var j = i + 1; j < N; j++) { if (frames[j].type === 'tour') { thumb = '<div class="thumb"><img alt="" src="' + A.shots[frames[j].shot].src + '"></div>'; break; } if (frames[j].type === 'chapter') break; }
+        for (var j = i + 1; j < N; j++) { if (frames[j].type === 'tour') { thumb = '<div class="thumb"><img alt="" src="' + esc(A.shots[frames[j].shot].src) + '"></div>'; break; } if (frames[j].type === 'chapter') break; }
         return '<div class="sl chap"><div class="ghostnum" aria-hidden="true">0' + f.n + '</div><div class="l"><p class="num">Chapter ' + f.n + ' of ' + TOTAL_CH + '</p><h2>' + esc(f.question) + '</h2><div class="dots">' + dots + '</div></div>' +
           '<div class="r">' + thumb + '<span class="lab">What it is for</span><p>' + esc(f.purpose) + '</p><span class="lab">On screen</span><div class="uses">' + f.uses.map(function (u) { return '<span>' + esc(u) + '</span>'; }).join('') + '</div></div></div>';
-      case 'thanks': return '<div class="sl thanks"><img class="mark" alt="" src="' + A.logo + '"><h1>' + esc(f.title) + '</h1><p class="line">' + esc(f.line) + '</p><p class="meta">' + f.meta.map(function (m) { return m.href ? '<a href="' + esc(m.href) + '" target="_blank" rel="noopener">' + esc(m.text) + '</a>' : esc(m.text); }).join('<br>') + '</p></div>';
+      case 'thanks': return '<div class="sl thanks"><img class="mark" alt="" src="' + esc(A.logo) + '"><h1>' + esc(f.title) + '</h1><p class="line">' + esc(f.line) + '</p><p class="meta">' + f.meta.map(function (m) { return m.href ? '<a href="' + esc(m.href) + '" target="_blank" rel="noopener">' + esc(m.text) + '</a>' : esc(m.text); }).join('<br>') + '</p></div>';
     }
     return '';
   }

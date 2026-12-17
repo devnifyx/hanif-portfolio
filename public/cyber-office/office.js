@@ -38,7 +38,7 @@ const boxes = stations.map(
 const markers = stations.map((s, i) => {
   const button = document.createElement('button')
   button.className = 'marker'
-  button.innerHTML = '<i></i>' + s.name
+  button.append(el('i'), s.name)
   button.ariaLabel = 'Explore ' + s.name
   button.onclick = () => select(i)
   $('#markers').append(button)
@@ -46,7 +46,7 @@ const markers = stations.map((s, i) => {
 })
 const tabs = [{ name: 'Overview' }, ...stations].map((s, i) => {
   const button = document.createElement('button')
-  button.innerHTML = icon(s.name) + s.name
+  button.append(iconNode(s.name), s.name)
   button.setAttribute('aria-pressed', String(i === 0))
   button.onclick = () => select(i - 1)
   nav.append(button)
@@ -79,6 +79,19 @@ pillObserver.observe(nav)
 tabs.forEach((tab) => pillObserver.observe(tab))
 for (const key of ['close', 'dismiss', 'help', 'plus', 'minus', 'reset', 'sound', 'full']) {
   $('#' + key).innerHTML = icon({ dismiss: 'close', sound: 'muted' }[key] || key)
+}
+// Data from stations.js and the incident list is rendered as text, never parsed as HTML.
+function el(tag, text, className) {
+  const node = document.createElement(tag)
+  if (text != null) node.textContent = text
+  if (className) node.className = className
+  return node
+}
+// icon() returns constant SVG markup from the fixed path table in stations.js.
+function iconNode(key) {
+  const t = document.createElement('template')
+  t.innerHTML = icon(key)
+  return t.content.firstChild
 }
 function chime(tone = 500) {
   if (!sound) return
@@ -142,7 +155,7 @@ function showRecords(station) {
   }
   const rows = station.records.map(([name, state], i) => {
     const row = document.createElement('button')
-    row.innerHTML = name + '<small>' + state + '</small>'
+    row.append(name, el('small', state))
     row.onclick = () => {
       rows.forEach((btn, j) => btn.setAttribute('aria-pressed', String(i === j)))
       updateRecord(i)
@@ -157,12 +170,21 @@ function showRecords(station) {
 function showWork(station) {
   $('#work').replaceChildren(
     ...station.work.map((w) => {
-      const card = document.createElement('div')
-      card.className = 'work-card'
-      card.innerHTML =
-        '<small>' + w.kind + '</small><b>' + w.title + '</b><p>' + w.text + '</p><div class="work-links"><a href="' + w.href + '">' +
-        (w.kind === 'Project' ? 'View project' : 'View in portfolio') + icon('arrow') + '</a>' +
-        (w.tour ? '<a href="' + w.tour + '" target="_blank" rel="noopener">' + icon('play') + 'Tour</a>' : '') + '</div>'
+      const card = el('div', null, 'work-card')
+      const links = el('div', null, 'work-links')
+      const view = el('a', w.kind === 'Project' ? 'View project' : 'View in portfolio')
+      view.href = w.href
+      view.append(iconNode('arrow'))
+      links.append(view)
+      if (w.tour) {
+        const tour = el('a', 'Tour')
+        tour.href = w.tour
+        tour.target = '_blank'
+        tour.rel = 'noopener'
+        tour.prepend(iconNode('play'))
+        links.append(tour)
+      }
+      card.append(el('small', w.kind), el('b', w.title), el('p', w.text), links)
       return card
     }),
   )
@@ -489,7 +511,7 @@ function logLine(tag, text, kind = '') {
   const li = document.createElement('li')
   li.className = kind
   const time = new Date().toLocaleTimeString('en-GB', { hour12: false })
-  li.innerHTML = '<time>' + time + '</time><b>' + tag + '</b><span>' + text + '</span>'
+  li.append(el('time', time), el('b', tag), el('span', text))
   logList.append(li)
   while (logList.children.length > 5) logList.firstElementChild.remove()
 }

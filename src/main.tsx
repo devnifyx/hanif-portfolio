@@ -73,7 +73,13 @@ if (savedScroll > 0) {
 } else if (location.hash.length > 1) {
   // Deep links (e.g. from the Cyber Office) point at sections that only exist after the first render.
   setTimeout(() => {
-    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'instant' });
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return; // malformed escape such as #%E0: nothing to scroll to
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
   }, 120);
 }
 
