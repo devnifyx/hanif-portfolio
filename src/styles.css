@@ -91,6 +91,8 @@ a.tag-chip:hover { background: var(--a20); }
 .round-btn:hover { color: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px var(--a35); }
 .dots { display: flex; justify-content: center; gap: 6px; margin-top: 22px; }
 .dots > * { width: 8px; height: 4px; border-radius: 4px; background: var(--line-2); padding: 0; transition: .3s; }
+.swipe-hint { display: none; margin: 10px 0 0; text-align: center; letter-spacing: .16em; }
+@media (hover: none) and (pointer: coarse) { .swipe-hint { display: block; } }
 .dots > .on { width: 26px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 .col-label { display: flex; align-items: center; font: 500 13px var(--body); color: var(--fg); margin-bottom: 12px; }
 
@@ -107,6 +109,10 @@ a.tag-chip:hover { background: var(--a20); }
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
 .reveal.is-in { opacity: 1; transform: none; }
 .swap-in { animation: swapIn .55s cubic-bezier(.2, .7, .2, 1); }
+@keyframes slideNext { from { opacity: 0; transform: translateX(44px); } }
+@keyframes slidePrev { from { opacity: 0; transform: translateX(-44px); } }
+.swap-in.slide-next { animation-name: slideNext; }
+.swap-in.slide-prev { animation-name: slidePrev; }
 @keyframes swapIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
 
 /* ---------- header ---------- */
@@ -403,7 +409,7 @@ a.tag-chip:hover { background: var(--a20); }
 .domain-tab:hover { color: var(--fg); border-color: var(--a35); }
 .domain-tab[aria-selected='true'] { color: var(--fg); border-color: var(--accent); background: linear-gradient(180deg, rgba(var(--accent-rgb), .16), rgba(var(--accent-rgb), .03)); box-shadow: 0 0 26px rgba(var(--accent-rgb), .22); }
 .domain-tab[aria-selected='true'] svg { color: var(--accent); }
-.domain-panel { display: grid; grid-template-columns: .8fr 1.6fr; border-radius: 14px; border: 1px solid var(--a35); background: var(--card); overflow: hidden; box-shadow: 0 0 50px rgba(var(--accent-rgb), .07); }
+.domain-panel { touch-action: pan-y; overscroll-behavior-x: contain; display: grid; grid-template-columns: .8fr 1.6fr; border-radius: 14px; border: 1px solid var(--a35); background: var(--card); overflow: hidden; box-shadow: 0 0 50px rgba(var(--accent-rgb), .07); }
 .domain-img { position: relative; min-height: 320px; }
 .domain-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .domain-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, var(--card)), linear-gradient(transparent 60%, rgba(0, 0, 0, .7)); }
