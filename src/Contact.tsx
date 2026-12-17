@@ -254,7 +254,7 @@ export function Contact() {
           </div>
           <p className="contact-big">Let’s build<br />the next<br />generation<br />of <em>security.</em></p>
           <p className="muted contact-lead">
-            Open to security analyst roles, cybersecurity research, and project collaborations. The fastest way to reach me is email.
+            Have a security role, a research idea or a project in mind? Send me a message and I will get back to you soon.
           </p>
 
           <div className="email-card">
