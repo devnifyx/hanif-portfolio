@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, ChevronDown, FolderGit2, Menu, Trophy, X } from 'lucide-react';
+import { Box, Check, ChevronDown, FolderGit2, Menu, Palette, Trophy, X } from 'lucide-react';
 import { profile } from './data';
+import { Robot } from './Robot';
+import { Terminal } from './Terminal';
+import { themes, type Theme } from './theme';
 
 const sections = [
   ['home', 'Home'], ['about', 'About'], ['education', 'Education'], ['skills', 'Skills'],
@@ -8,22 +11,25 @@ const sections = [
   ['research', 'Research'], ['contact', 'Contact'],
 ] as const;
 
-export function Header() {
+export function Header({ theme, selectTheme }: { theme: Theme; selectTheme: (next: Theme) => void }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('home');
   const [scrolled, setScrolled] = useState(false);
   const progressRef = useRef<HTMLSpanElement>(null);
   const projectsMenu = useRef<HTMLDetailsElement>(null);
+  const themeMenu = useRef<HTMLDetailsElement>(null);
 
   function closeMenus() {
     if (projectsMenu.current) projectsMenu.current.open = false;
+    if (themeMenu.current) themeMenu.current.open = false;
     setOpen(false);
   }
 
   useEffect(() => {
     const closeOutside = (event: Event) => {
-      const menu = projectsMenu.current;
-      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+      for (const menu of [projectsMenu.current, themeMenu.current]) {
+        if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+      }
     };
     document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('focusin', closeOutside);
@@ -74,7 +80,7 @@ export function Header() {
   return (
     <header className={'site-header' + (scrolled ? ' is-scrolled' : '')} onKeyDown={e => {
       if (e.key !== 'Escape') return;
-      const menu = projectsMenu.current;
+      const menu = themeMenu.current?.open ? themeMenu.current : projectsMenu.current;
       if (menu?.open) {
         menu.open = false;
         menu.querySelector('summary')?.focus();
@@ -83,7 +89,7 @@ export function Header() {
       <span ref={progressRef} className="scroll-progress" aria-hidden="true" />
       <div className="header-inner">
         <a href="#home" className="brand" aria-label={profile.name + ' — Home'} onClick={closeMenus}>
-          <img className="brand-logo" src="/assets/kubus-zamrud.svg" width="40" height="40" alt="" />
+          <img className="brand-logo" src={themes[theme].icon} width="40" height="40" alt="" />
           <span className="brand-name">{profile.name.toUpperCase()}</span>
         </a>
         <nav id="site-menu" className={'site-menu' + (open ? ' open' : '')} aria-label="Main navigation">
@@ -104,6 +110,30 @@ export function Header() {
             </a>
           ))}
         </nav>
+        <Robot klasik={theme === 'klasik'} />
+        <Terminal />
+        <details ref={themeMenu} className="theme-menu" onToggle={e => {
+          if (e.currentTarget.open) setOpen(false);
+        }}>
+          <summary>
+            <Palette size={16} aria-hidden="true" />Theme
+            <span className="sr-only">, current theme {themes[theme].label}</span>
+            <ChevronDown size={13} aria-hidden="true" />
+          </summary>
+          <div className="theme-options" role="group" aria-label="Choose theme">
+            {(Object.keys(themes) as Theme[]).map(id => (
+              <button key={id} type="button" aria-pressed={id === theme} onClick={() => {
+                selectTheme(id);
+                closeMenus();
+                themeMenu.current?.querySelector('summary')?.focus();
+              }}>
+                <img src={themes[id].icon} width="24" height="24" alt="" />
+                <span lang={id === 'klasik' ? 'ms' : undefined}>{themes[id].label}</span>
+                {id === theme && <Check size={16} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        </details>
         <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="site-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
           {open ? <X size={20} /> : <Menu size={20} />}
         </button>

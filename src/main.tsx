@@ -9,20 +9,22 @@ import { Projects } from './Projects';
 import { Achievements } from './Achievements';
 import { Journey, Research } from './Research';
 import { Contact, Footer } from './Contact';
-import { Robot, SocialRail } from './Robot';
-import { Terminal } from './Terminal';
+import { SocialRail } from './Robot';
 import { TourDialog } from './TourDialog';
+import { useTheme } from './theme';
 import './styles.css';
+import './klasik.css';
 
 function Portfolio() {
+  const { theme, selectTheme } = useTheme();
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="page-grid" aria-hidden="true" />
-      <Header />
+      <Header theme={theme} selectTheme={selectTheme} />
       <SocialRail />
       <main id="main" tabIndex={-1}>
-        <Hero />
+        <Hero key={theme} klasik={theme === 'klasik'} />
         <About />
         <Education />
         <Skills />
@@ -34,8 +36,6 @@ function Portfolio() {
         <Contact />
       </main>
       <Footer />
-      <Robot />
-      <Terminal />
       <TourDialog />
     </>
   );

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Box, ChevronDown, Download, ScanFace } from 'lucide-react';
+import { ArrowRight, Box, ChevronDown, Download, Eye, ScanFace } from 'lucide-react';
 import { heroRoles, profile } from './data';
 import { Scramble } from './ui';
 
-function RoleCycler() {
+function RoleCycler({ klasik = false }: { klasik?: boolean }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -13,14 +13,17 @@ function RoleCycler() {
   return (
     <span className="hero-role" aria-live="off">
       <span className="sr-only">{heroRoles.join(', ')}</span>
-      <span aria-hidden="true"><Scramble key={i} text={heroRoles[i]} duration={650} /></span>
+      <span aria-hidden="true">{klasik
+        ? <span key={i} className="swap-in">{heroRoles[i]}</span>
+        : <Scramble key={i} text={heroRoles[i]} duration={650} />}</span>
     </span>
   );
 }
 
-export function Hero() {
+export function Hero({ klasik }: { klasik: boolean }) {
   const [avatar, setAvatar] = useState(false);
   const glow = useRef<HTMLDivElement>(null);
+  const [first, last] = profile.name.split(' ');
 
   return (
     <section
@@ -39,15 +42,23 @@ export function Hero() {
       </div>
       <div className="hero-inner">
         <div className="hero-copy">
-          <p className="hero-kicker"><span className="kicker-line" />I'M {profile.name.toUpperCase()}</p>
-          <h1 id="hero-heading" className="hero-title">
-            <span className="ht-line glitch" data-text="CYBERSECURITY">CYBERSECURITY</span>
-            <span className="ht-line glitch" data-text="GRADUATE.">GRADUATE.</span>
-            <RoleCycler />
-            <span className="ht-line glitch" data-text="BUILDER.">BUILDER.</span>
-            <span className="hud-tag t1" aria-hidden="true">&gt; threat_intel<br />&gt; osint</span>
-            <span className="hud-tag t2" aria-hidden="true">&gt; status: online<br />&gt; region: MY</span>
-          </h1>
+          {klasik ? <>
+            <p className="hero-kicker" lang="ms"><span className="kicker-line" />Salam perkenalan</p>
+            <h1 id="hero-heading" className="hero-title">
+              {first} <em>{last}<img src="/assets/klasik/keris.svg" alt="" /></em>
+            </h1>
+            <RoleCycler klasik />
+          </> : <>
+            <p className="hero-kicker"><span className="kicker-line" />I'M {profile.name.toUpperCase()}</p>
+            <h1 id="hero-heading" className="hero-title">
+              <span className="ht-line glitch" data-text="CYBERSECURITY">CYBERSECURITY</span>
+              <span className="ht-line glitch" data-text="GRADUATE.">GRADUATE.</span>
+              <RoleCycler />
+              <span className="ht-line glitch" data-text="BUILDER.">BUILDER.</span>
+              <span className="hud-tag t1" aria-hidden="true">&gt; threat_intel<br />&gt; osint</span>
+              <span className="hud-tag t2" aria-hidden="true">&gt; status: online<br />&gt; region: MY</span>
+            </h1>
+          </>}
           <p className="hero-intro">
             Cybersecurity graduate based in Malaysia. I build tools to investigate threats, connect clues across public sources, and help security teams understand what they’re seeing.
           </p>
@@ -61,7 +72,7 @@ export function Hero() {
         <figure
           className="hero-figure"
           onPointerMove={e => {
-            if (e.pointerType !== 'mouse') return;
+            if (klasik || e.pointerType !== 'mouse') return;
             const b = e.currentTarget.getBoundingClientRect();
             e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - b.top) / b.height) * 6}deg`);
             e.currentTarget.style.setProperty('--ry', `${((e.clientX - b.left) / b.width - 0.5) * 8}deg`);
@@ -72,21 +83,29 @@ export function Hero() {
           <div
             className="portrait"
             data-avatar={avatar}
-            onPointerEnter={e => { if (e.pointerType === 'mouse') setAvatar(true); }}
-            onPointerLeave={e => { if (e.pointerType === 'mouse') setAvatar(false); }}
-            onPointerUp={e => { if (e.pointerType !== 'mouse') setAvatar(a => !a); }}
+            onPointerEnter={e => { if (!klasik && e.pointerType === 'mouse') setAvatar(true); }}
+            onPointerLeave={e => { if (!klasik && e.pointerType === 'mouse') setAvatar(false); }}
+            onPointerUp={e => { if (!klasik && e.pointerType !== 'mouse') setAvatar(a => !a); }}
           >
-            <img className="p-photo" src="/assets/hanif-analyst.webp" srcSet="/assets/hanif-analyst-640.webp 640w, /assets/hanif-analyst.webp 800w" sizes="(min-width: 1880px) 800px, min(90vw, 470px)" alt="Muhammad Hanif" width="800" height="1000" fetchPriority="high" />
-            <img className="p-avatar" src="/assets/hanif-opensoc.webp" srcSet="/assets/hanif-opensoc-640.webp 640w, /assets/hanif-opensoc.webp 960w" sizes="(min-width: 1880px) 960px, min(90vw, 470px)" alt="" width="960" height="1200" decoding="async" fetchPriority="low" />
-            <span className="p-wipe" aria-hidden="true" />
-            <span className="p-scan" aria-hidden="true" />
-            <span className="p-switch" aria-hidden="true">
-              <ScanFace size={14} /> {avatar ? 'IDENTITY REVEALED' : 'HOVER TO SCAN'}
-            </span>
-            <figcaption>
-              <span>{profile.short} · 2026</span>
-              <span className="accent">// ANALYST</span>
-            </figcaption>
+            {klasik
+              ? <img className="p-photo" src="/assets/klasik/pendekar.webp" srcSet="/assets/klasik/pendekar-640.webp 640w, /assets/klasik/pendekar.webp 960w" sizes="(min-width: 1880px) 800px, min(90vw, 470px)" alt={avatar ? '' : 'Masked Malay warrior wearing a songket tanjak and holding a keris'} width="960" height="1200" fetchPriority="high" />
+              : <img className="p-photo" src="/assets/hanif-analyst.webp" srcSet="/assets/hanif-analyst-640.webp 640w, /assets/hanif-analyst.webp 800w" sizes="(min-width: 1880px) 800px, min(90vw, 470px)" alt={profile.name} width="800" height="1000" fetchPriority="high" />}
+            <img className="p-avatar" src="/assets/hanif-opensoc.webp" srcSet="/assets/hanif-opensoc-640.webp 640w, /assets/hanif-opensoc.webp 960w" sizes="(min-width: 1880px) 960px, min(90vw, 470px)" alt={klasik && avatar ? profile.name : ''} width="960" height="1200" decoding="async" fetchPriority="low" />
+            {klasik ? (
+              <button className="portrait-toggle" type="button" onClick={() => setAvatar(a => !a)}>
+                <span><Eye size={15} />{avatar ? 'View illustration' : 'View photo'}</span>
+              </button>
+            ) : <>
+              <span className="p-wipe" aria-hidden="true" />
+              <span className="p-scan" aria-hidden="true" />
+              <span className="p-switch" aria-hidden="true">
+                <ScanFace size={14} /> {avatar ? 'IDENTITY REVEALED' : 'HOVER TO SCAN'}
+              </span>
+              <figcaption>
+                <span>{profile.short} · 2026</span>
+                <span className="accent">// ANALYST</span>
+              </figcaption>
+            </>}
           </div>
         </figure>
       </div>

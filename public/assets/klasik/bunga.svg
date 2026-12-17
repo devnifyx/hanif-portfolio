@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <path id="petal" d="M50 1 63 21 50 37 37 21Zm0 9-6 11 6 8 6-8Z" fill-rule="evenodd"/>
+    <g id="quarter">
+      <use href="#petal" fill="#ffdc8b"/>
+      <use href="#petal" transform="rotate(45 50 50)" fill="#da9d49"/>
+      <path d="m67 9 1 7-6 6 1-9Z" fill="#fff0be"/>
+    </g>
+  </defs>
+  <use href="#quarter"/>
+  <use href="#quarter" transform="rotate(90 50 50)"/>
+  <use href="#quarter" transform="rotate(180 50 50)"/>
+  <use href="#quarter" transform="rotate(270 50 50)"/>
+  <path fill="#f1bc61" d="m50 34 6 10 10 6-10 6-6 10-6-10-10-6 10-6Z"/>
+  <path fill="#63201d" d="m50 44 6 6-6 6-6-6Z"/>
+</svg>
