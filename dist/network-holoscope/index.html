@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Network Holoscope · Muhammad Hanif</title>
+  <meta name="description" content="Learn how Holoscope works: an interactive 3D model of an open-source edge platform that collects attack data with probes and honeypots, stores it centrally and learns from it without sharing raw traffic. Five guided lessons, a glossary and a setup guide.">
+  <meta name="theme-color" content="#090f0e">
+  <link rel="icon" href="/assets/kubus-zamrud.svg">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="scope.css">
+  <script type="module" src="scope.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Project navigation">
+      <a href="/#work"><img src="/assets/kubus-zamrud.svg" width="34" height="34" alt=""><svg aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg>Projects</a>
+      <span class="crumb">Network Lab</span>
+      <span class="status">Simulation</span>
+      <button id="pause" title="Pause simulation" aria-label="Pause simulation"><svg aria-hidden="true"><use href="/icons.svg#pause"/></svg></button>
+      <button id="expand" title="Fullscreen" aria-label="Fullscreen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
+    </nav>
+  </header>
+  <main class="wrap" id="lab">
+    <div class="intro">
+      <div>
+        <h1>Network <em>Holoscope</em></h1>
+        <p>An interactive tour of Holoscope, an open-source platform that spreads probes and honeypots across edge nodes, gathers what attackers do, and learns from it without sharing raw traffic.</p>
+      </div>
+      <a class="guide-link" href="#learn"><svg aria-hidden="true"><use href="/icons.svg#book-open"/></svg>Learn the concepts</a>
+      <div class="views" role="group" aria-label="Camera angle">
+        <button id="orbit" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13 22 7.5M12 13v9"/></svg>3D view</button>
+        <button id="top" aria-pressed="false"><svg aria-hidden="true"><use href="/icons.svg#network"/></svg>Top view</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="viewport" aria-label="Interactive Holoscope architecture">
+        <div class="readout"><span>Architecture</span><span id="totals"></span></div>
+        <ul class="legend" aria-label="Legend">
+          <li class="l-tunnel">WireGuard tunnel to the master</li>
+          <li class="l-net">Internet traffic</li>
+        </ul>
+        <div id="stage">
+          <canvas id="model" tabindex="0" aria-label="Holoscope architecture. Use arrow keys to orbit, plus and minus to zoom, Home to reset."></canvas>
+          <div id="labels" role="group" aria-label="Holoscope components"></div>
+        </div>
+        <div class="toolbar">
+          <span id="hint"><svg aria-hidden="true"><use href="/icons.svg#move"/></svg>Drag to orbit <b>·</b> Select a component</span>
+          <button id="stop" hidden><svg aria-hidden="true"><use href="/icons.svg#x"/></svg>End lesson</button>
+          <button id="minus" title="Zoom out" aria-label="Zoom out"><svg aria-hidden="true"><use href="/icons.svg#minus"/></svg></button>
+          <button id="plus" title="Zoom in" aria-label="Zoom in"><svg aria-hidden="true"><use href="/icons.svg#plus"/></svg></button>
+          <button id="reset" title="Reset view" aria-label="Reset view"><svg aria-hidden="true"><use href="/icons.svg#rotate-ccw"/></svg></button>
+        </div>
+        <div id="cardSlot" class="card-slot"></div>
+      </section>
+      <aside aria-label="Learning panel">
+        <div class="tabs" role="tablist" aria-label="Panel">
+          <button role="tab" id="tab-inspect" aria-controls="panel-inspect" aria-selected="true"><svg aria-hidden="true"><use href="/icons.svg#server"/></svg>Inspect</button>
+          <button role="tab" id="tab-learn" aria-controls="panel-learn" aria-selected="false"><svg aria-hidden="true"><use href="/icons.svg#list-checks"/></svg>Lessons <i id="progress"></i></button>
+        </div>
+        <div id="panel-inspect" role="tabpanel" aria-labelledby="tab-inspect">
+          <div class="info">
+            <label class="select" for="source">
+              <span class="sr">Selected component</span>
+              <select id="source"></select>
+              <svg aria-hidden="true"><use href="/icons.svg#chevron-down"/></svg>
+            </label>
+            <div class="meta"><code id="role"></code><span id="degree"></span></div>
+            <p id="description"></p>
+            <ul id="apps" class="apps" aria-label="Software on this component"></ul>
+            <p id="shared" class="shared"></p>
+          </div>
+          <div class="traffic">
+            <div class="heading"><svg aria-hidden="true"><use href="/icons.svg#activity"/></svg>Captured events <span>Last 30s · simulated</span></div>
+            <strong id="rate"></strong> <span>events/s</span>
+            <svg id="chart" viewBox="0 0 300 64" preserveAspectRatio="none" aria-label="Simulated events per second over 30 seconds" role="img">
+              <defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".4"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient></defs>
+              <path d="M0 12H300M0 36H300M0 60H300" stroke="#ffffff16" stroke-dasharray="4 4"/>
+              <path id="area" fill="url(#shade)"/><path id="line" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+        <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
+          <div id="lessonPicker" class="picker">
+            <p class="picker-intro">Five short lessons. Each one animates a real data path through the platform, then asks one question.</p>
+            <ol id="lessons" class="lessons"></ol>
+          </div>
+          <div id="learnSlot"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="lessonCard" class="lesson" hidden aria-live="polite">
+      <div class="lesson-top"><span id="lessonTag"></span><button id="lessonBack" class="ghost" title="Back to the lesson list"><svg aria-hidden="true"><use href="/icons.svg#list-checks"/></svg><span>Lessons</span></button></div>
+      <h3 id="stepTitle"></h3>
+      <p id="stepText"></p>
+      <p id="stepTerm" class="term" hidden></p>
+      <div class="steps" id="dots" role="group" aria-label="Lesson steps"></div>
+      <div class="controls">
+        <button id="prev" aria-label="Previous step"><svg aria-hidden="true"><use href="/icons.svg#chevron-left"/></svg></button>
+        <button id="auto" class="primary"><svg aria-hidden="true"><use href="/icons.svg#play"/></svg><span>Auto-play</span></button>
+        <button id="next" aria-label="Next step"><svg aria-hidden="true"><use href="/icons.svg#chevron-right"/></svg></button>
+      </div>
+      <div id="quiz" class="quiz" hidden>
+        <p id="question"></p>
+        <div id="options" class="options"></div>
+        <p id="answer" class="answer" role="status"></p>
+        <button id="nextLesson" class="primary" hidden><span>Next lesson</span><svg aria-hidden="true"><use href="/icons.svg#chevron-right"/></svg></button>
+      </div>
+    </div>
+
+    <noscript>Enable JavaScript to explore the architecture.</noscript>
+
+    <section id="learn" aria-labelledby="learn-title">
+      <div class="heading"><svg aria-hidden="true"><use href="/icons.svg#book-open"/></svg>Learn</div>
+      <h2 id="learn-title">What is Holoscope?</h2>
+      <p>Holoscope is an open-source <strong>distributed edge platform</strong> for cybersecurity data collection and machine learning, published by the <strong>SmartData-Polito</strong> group. Instead of watching one network, it places small nodes in many places, collects what reaches them, and keeps everything in one searchable store. It runs on <strong>K3s</strong> (lightweight Kubernetes) and is installed with <strong>Ansible</strong>.</p>
+      <div class="cap-grid">
+        <article>
+          <span class="n">01</span>
+          <h3>Passive probes</h3>
+          <p>Watch unused address space (a <em>darknet</em>) to see who is scanning the internet. Nothing is hosted there, so almost every packet is suspicious.</p>
+        </article>
+        <article>
+          <span class="n">02</span>
+          <h3>Active probes</h3>
+          <p>A <em>honeynet</em> of decoys: Cowrie (SSH and Telnet), Nginx (web) and a reactive network telescope that sends crafted replies.</p>
+        </article>
+        <article>
+          <span class="n">03</span>
+          <h3>Vulnerability testbed</h3>
+          <p>Deliberately vulnerable applications that internal nodes can attack, or that act as high-interaction honeypots.</p>
+        </article>
+        <article>
+          <span class="n">04</span>
+          <h3>Federated learning</h3>
+          <p>Models are trained where the data lives. Nodes share model updates, never raw captures, so sites can learn together.</p>
+        </article>
+      </div>
+
+      <h3 class="sub">Follow the data</h3>
+      <ol class="flow" aria-label="Data flow">
+        <li><b>Internet</b><span>Scanners, bots and attackers send traffic to the edge.</span></li>
+        <li><b>Edge probe</b><span>A probe or honeypot receives it and records the event.</span></li>
+        <li><b>Collector-Sync</b><span>Captures packets on the worker and syncs the logs.</span></li>
+        <li><b>WireGuard</b><span>An encrypted tunnel carries them to the master node.</span></li>
+        <li><b>ClickHouse</b><span>A column database stores every event for queries.</span></li>
+        <li><b>IDarkVec</b><span>Federated learning builds an IP reputation model from it.</span></li>
+      </ol>
+
+      <h3 class="sub">Terms you will meet</h3>
+      <dl class="glossary">
+        <div><dt>Darknet / network telescope</dt><dd>A block of routable addresses with no real service behind it. Traffic that arrives is scanning, backscatter or a mistake.</dd></div>
+        <div><dt>Reactive telescope</dt><dd>A telescope that answers. It sends a stateless reply, with no connection kept in memory, to learn more about the sender.</dd></div>
+        <div><dt>Honeypot</dt><dd>A decoy system built to be attacked so that the attack is recorded. <em>Low-interaction</em> ones imitate a service; <em>high-interaction</em> ones run the real thing.</dd></div>
+        <div><dt>Edge node</dt><dd>A small machine placed close to where traffic enters, instead of in a central data centre. Holoscope calls these workers or agents.</dd></div>
+        <div><dt>K3s</dt><dd>A lightweight Kubernetes distribution. It schedules the probe containers across the master and the agents.</dd></div>
+        <div><dt>WireGuard</dt><dd>A fast VPN. Each edge node opens a tunnel to the master so logs travel privately.</dd></div>
+        <div><dt>Ansible</dt><dd>Automation that connects to machines and applies the same configuration, described in playbooks, everywhere.</dd></div>
+        <div><dt>Helm</dt><dd>The package manager for Kubernetes. Every Holoscope application ships as a Helm chart.</dd></div>
+        <div><dt>ClickHouse</dt><dd>A column-oriented database that is fast at counting and filtering millions of events.</dd></div>
+        <div><dt>Federated learning</dt><dd>Training one model across many sites by sending model updates to a server instead of sending the data.</dd></div>
+      </dl>
+
+      <h3 class="sub" id="run">Run the real platform</h3>
+      <p>This page is a simulation that runs in your browser. To run Holoscope itself, follow the project’s own instructions in the <a class="ext" href="https://github.com/SmartData-Polito/Holoscope" rel="noopener noreferrer">SmartData-Polito/Holoscope</a> repository. This is a short overview of them.</p>
+      <div class="guide-grid">
+        <article>
+          <h3>1 · Try it on one machine</h3>
+          <p>Vagrant creates three virtual machines (<code>master-00</code>, <code>worker-00</code>, <code>worker-01</code>, Ubuntu 22.04, 2 CPUs and 2 GB each) and provisions them with Ansible.</p>
+          <ol>
+            <li>Install Vagrant, Ansible and a hypervisor: Libvirt on Linux, VirtualBox on macOS and Windows.</li>
+            <li>From the repository, run the helper script on Linux:
+              <pre><code>cd infrastructure/vagrant
+./install.sh</code></pre>
+              or start the machines by hand with <code>vagrant up</code>.
+            </li>
+          </ol>
+          <p class="tip">Give the virtual machines enough memory. The project expects at least three of them for testing.</p>
+        </article>
+        <article>
+          <h3>2 · Deploy to real nodes</h3>
+          <p>Edit the inventory under <code>infrastructure/ansible/inventory/environments/</code>, then run the playbooks in order. These are the same steps as the “Deploy with Ansible” lesson.</p>
+          <ol>
+            <li><strong>site.yml</strong> sets up WireGuard and K3s on every node.</li>
+            <li><strong>registry.yml</strong> deploys a local container registry.</li>
+            <li><strong>build.yml</strong> builds the application images and pushes them.</li>
+            <li><strong>deploy.yml</strong> deploys the applications listed under <code>deploy_applications</code>.</li>
+          </ol>
+          <pre><code>ansible-playbook -i inventory/environments/dev/hosts.yml \
+  playbooks/site.yml --ask-vault-password</code></pre>
+        </article>
+      </div>
+      <div class="notice">
+        <svg aria-hidden="true"><use href="/icons.svg#triangle-alert"/></svg>
+        <p><strong>Before you deploy.</strong> Honeypots are designed to attract attackers. Run them only on machines and networks you own or are authorised to use, keep them isolated from anything important, and check your provider’s rules and local law. Production nodes need at least 2 CPUs and 16 GB of memory on the master, plus about 20 GB for honeypot logs.</p>
+      </div>
+
+      <h3 class="sub">About this page</h3>
+      <p class="credit">This is an independent learning aid. The architecture follows the public README and folder structure of <a class="ext" href="https://github.com/SmartData-Polito/Holoscope" rel="noopener noreferrer">SmartData-Polito/Holoscope</a>; all credit for the platform goes to its authors. Every number, chart and packet here is simulated in your browser and no real traffic is read. Where a component runs is simplified for teaching (for example, a worker can run several of the applications shown separately here), so check the repository for the exact layout.</p>
+      <a class="back-lab" href="#lab">↑ Back to the model</a>
+    </section>
+  </main>
+</body>
+</html>

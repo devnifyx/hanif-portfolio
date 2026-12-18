@@ -165,7 +165,7 @@ a.tag-chip:hover { background: var(--a20); }
   position: absolute; top: calc(100% + 12px); padding: 6px; border: 1px solid var(--a35); border-radius: 12px;
   background: var(--card); box-shadow: 0 14px 36px rgba(0, 0, 0, .45);
 }
-.projects-links { left: 50%; transform: translateX(-50%); width: 196px; }
+.projects-links { left: 50%; transform: translateX(-50%); width: 220px; }
 .projects-links a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 7px; font: 600 14px/1.5 var(--body); }
 .projects-links a:is(:hover, :focus-visible) { background: var(--a10); }
 .projects-links svg { color: var(--accent); }

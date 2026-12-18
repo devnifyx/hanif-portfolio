@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Check, ChevronDown, FolderGit2, Hexagon, Menu, Palette, Trophy, X } from 'lucide-react';
+import { Box, Check, ChevronDown, FolderGit2, Hexagon, Menu, Orbit, Palette, Trophy, X } from 'lucide-react';
 import { honeypotGuide, profile } from './data';
 import { Robot } from './Robot';
 import { Terminal } from './Terminal';
@@ -102,6 +102,7 @@ export function Header({ theme, selectTheme }: { theme: Theme; selectTheme: (nex
                 <a href="#work" onClick={closeMenus}><FolderGit2 size={16} />All projects</a>
                 <a href="/soc-lab/index.html" onClick={closeMenus}><Box size={16} />3D SOC Setup</a>
                 <a href={honeypotGuide} onClick={closeMenus}><Hexagon size={16} />Honeypot Setup</a>
+                <a href="/network-holoscope/index.html" onClick={closeMenus}><Orbit size={16} />Network Holoscope</a>
                 <a href="/hackathon/index.html" onClick={closeMenus}><Trophy size={16} />Hackathon</a>
               </div>
             </details>

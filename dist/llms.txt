@@ -8,6 +8,7 @@
 - [SOC lab guide](https://hanif-portfolio.baeee.workers.dev/soc-lab/guide.html): a step-by-step guide to build the lab: parts list, network plan, switch port mirroring, victim and attacker Raspberry Pis, a network sensor, and checks that the monitoring platform raises alerts.
 - [3D SOC setup](https://hanif-portfolio.baeee.workers.dev/soc-lab/index.html): an interactive 2D and 3D model of a small SOC lab, with a simulated attack and detection walkthrough.
 - [Honeypot setup](https://hanif-portfolio.baeee.workers.dev/honeypot/index.html) shows how to run a Cowrie SSH honeypot in Docker on Ubuntu, trace a test connection and interpret the session logs.
+- [Network Holoscope](https://hanif-portfolio.baeee.workers.dev/network-holoscope/index.html) is an interactive 3D walkthrough of the open-source Holoscope edge platform (SmartData-Polito): darknet probes, honeypots, a reactive telescope, ClickHouse storage and federated learning, with five guided lessons, a glossary and a setup guide.
 - [Cyber Office 3D](https://hanif-portfolio.baeee.workers.dev/cyber-office/index.html): an interactive 3D security-operations office.
 
 ## About
