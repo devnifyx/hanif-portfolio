@@ -46,6 +46,17 @@ createRoot(document.getElementById('root')!).render(<Portfolio />);
 // The page is drawn by React after the browser has already tried to restore the scroll position, when the document
 // is still short, so a refresh used to land at the top. Remember the position and put it back once the content exists.
 history.scrollRestoration = 'manual';
+// Manual mode only has to cover the first load. Afterwards the browser must manage scroll again, otherwise Back and
+// Forward between in-page links (#about, #skills) change the address but leave the page where it was.
+const releaseScroll = () => { history.scrollRestoration = 'auto'; };
+// Show the page only once the web fonts are in, so a refresh never shows one font swapping for another.
+const fontsReady = (then: () => void) => {
+  let done = false;
+  const go = () => { if (!done) { done = true; then(); } };
+  setTimeout(go, 1200);
+  if (document.fonts?.ready) document.fonts.ready.then(go, go); else go();
+};
+setTimeout(releaseScroll, 3500);
 const scrollKey = 'portfolio-scroll';
 const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
 // Storage can throw (blocked cookies, some private modes); the page must still work without it.
@@ -58,6 +69,7 @@ if (savedScroll > 0) {
   const stop = () => {
     saving = true;
     document.documentElement.classList.remove('restoring');
+    releaseScroll();
     for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(name, stop);
   };
   for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(name, stop, { passive: true });
@@ -68,7 +80,12 @@ if (savedScroll > 0) {
     scrollTo({ top: Math.min(savedScroll, max), behavior: 'instant' });
     // images and fonts can still change the height, so keep trying for a moment
     if (Math.abs(scrollY - savedScroll) > 2 && performance.now() - startedAt < 3000) setTimeout(restore, 150);
-    else stop();
+    else fontsReady(() => { restore2(); stop(); });
+  };
+  // fonts change line heights, so put the position back once more after they have loaded
+  const restore2 = () => {
+    if (saving) return;
+    scrollTo({ top: Math.min(savedScroll, document.documentElement.scrollHeight - innerHeight), behavior: 'instant' });
   };
   setTimeout(restore, 60);
   addEventListener('load', () => setTimeout(restore, 50), { once: true });
@@ -81,7 +98,10 @@ if (savedScroll > 0) {
   } catch {
     // malformed escape such as #%E0: nothing to scroll to
   }
-  const reveal = () => document.documentElement.classList.remove('restoring');
+  const reveal = () => {
+    document.documentElement.classList.remove('restoring');
+    releaseScroll();
+  };
   const startedAt = performance.now();
   const jump = () => {
     const target = document.getElementById(id);
@@ -93,10 +113,13 @@ if (savedScroll > 0) {
       return;
     }
     target.scrollIntoView({ behavior: 'instant' });
-    reveal();
-    // fonts and images can still move the section, so line it up once more when everything has loaded
+    // fonts and images can still move the section, so line it up once more after the fonts and when everything has loaded
     let userScrolled = false;
     for (const name of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(name, () => { userScrolled = true; }, { once: true, passive: true });
+    fontsReady(() => {
+      if (!userScrolled) target.scrollIntoView({ behavior: 'instant' });
+      reveal();
+    });
     addEventListener('load', () => {
       if (!userScrolled && Math.abs(target.getBoundingClientRect().top) > 150) target.scrollIntoView({ behavior: 'instant' });
     }, { once: true });

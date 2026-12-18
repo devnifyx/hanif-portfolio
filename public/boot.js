@@ -15,6 +15,21 @@
   preload.imageSizes = '(min-width: 1880px) 800px, min(90vw, 470px)';
   document.head.append(preload);
 
+  // Fonts of the chosen theme, requested at once instead of when the first text needs them (that late request was
+  // the visible font swap on refresh). Inter is preloaded in index.html because both themes use it.
+  const fonts = klasik
+    ? ['cormorant-garamond-latin-600-normal', 'cormorant-garamond-latin-600-italic']
+    : ['space-grotesk-latin-wght-normal', 'jetbrains-mono-latin-wght-normal'];
+  for (const name of fonts) {
+    const font = document.createElement('link');
+    font.rel = 'preload';
+    font.as = 'font';
+    font.type = 'font/woff2';
+    font.crossOrigin = 'anonymous';
+    font.href = '/fonts/' + name + '.woff2';
+    document.head.append(font);
+  }
+
   // On a refresh, or when arriving at a section link such as "Back to projects" (/#work), the page is hidden until
   // the scroll position is in place (see src/main.tsx), so the top of the page never flashes.
   try {
