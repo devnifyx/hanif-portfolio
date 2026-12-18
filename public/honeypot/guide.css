@@ -1,0 +1,171 @@
+:root {
+  color-scheme: dark;
+  --green: #54ed88;
+  --gold: #ffc65c;
+  --line: #283a33;
+  --muted: #a4b6af;
+  --panel: #111916;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Space Grotesk', Inter, sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { scroll-padding-top: 86px }
+body {
+  margin: 0;
+  color: #f2f7f4;
+  background: radial-gradient(ellipse 65% 530px at 16% 0, #16312499, transparent), #0c100f;
+  font: 15px/1.65 Inter, sans-serif;
+}
+.wrap { width: min(1160px, 92%); margin: auto }
+h1,h2,h3,p,dl,dd,pre { margin: 0 }
+h1,h2,h3,strong { font-family: var(--display); line-height: 1.2 }
+h2 { font-size: clamp(28px, 3vw, 38px); letter-spacing: -.035em }
+h3 { font-size: 19px }
+p,dd { color: var(--muted) }
+a,button { color: inherit; text-decoration: none }
+button { font: inherit; background: none; padding: 0; border: none }
+button,summary { cursor: pointer }
+button:disabled { opacity: .35; cursor: default }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px }
+a:hover,summary:hover { color: var(--green) }
+svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none }
+header { position: sticky; top: 0; background: #0c110ff2; backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); z-index: 5 }
+nav,.back,.intro,.primary,.bar,.bar h2,.switch,.trace,.controls,.controls button,aside h3,footer,summary,pre button { display: flex; align-items: center }
+nav { height: 64px; gap: 25px; font-size: 14px; font-weight: 600 }
+.back { font-size: 15px; gap: 6px }
+.back img { margin-right: 10px }
+.crumb,.eyebrow,.switch,.trace h3 span:first-child,.node small,.link span,.route,code,pre button,summary::before { font-family: var(--mono) }
+.crumb { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .1em }
+.crumb::before { content: '/'; margin-right: 22px; color: #668275 }
+nav a:nth-last-child(2) { margin-left: auto }
+.intro,.bar,.trace { justify-content: space-between; gap: 24px }
+.intro { padding: clamp(32px,4vw,58px) 0 32px }
+.eyebrow { font-size: 12px; color: var(--green); letter-spacing: .16em; text-transform: uppercase; font-weight: 600; margin-bottom: 10px }
+.eyebrow::before { content: ''; display: inline-block; width: 28px; height: 2px; background: currentColor; vertical-align: middle; margin-right: 12px }
+h1 { font-size: clamp(40px,5.5vw,74px); letter-spacing: -.055em; line-height: 1.1 }
+em { color: var(--green); font-style: normal }
+.lead { max-width: 660px; margin-top: 14px; font-size: 17px }
+.primary { flex: none; gap: 12px; font-weight: 650; padding: 12px 20px; color: #092014; background: var(--green); border-radius: 10px; box-shadow: 0 0 26px #54ed881c }
+.primary:hover { background: #96ffb8; color: #06140b }
+.panel,aside,details,.events { background: var(--panel); border: 1px solid var(--line); border-radius: 16px }
+.panel { overflow: hidden; border-color: #395146 }
+.bar,.trace { padding: 18px clamp(16px,2.5vw,30px) }
+.bar h2,.controls button,aside h3 { gap: 10px }
+.bar h2 { font-size: 19px; letter-spacing: -.015em }
+.bar h2 svg,aside svg,.route,.body a { color: var(--green) }
+.switch { gap: 4px; font-weight: 500; font-size: 12px }
+.switch span { color: var(--muted); margin-right: 10px }
+.switch button,.controls button { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; background: #0c1310 }
+.switch button[aria-pressed=true],.controls #next { background: #183923; color: #a2f9b9; border-color: #316645 }
+.switch button:hover,.controls button:enabled:hover { border-color: var(--green) }
+.map {
+  display: grid; grid-template-columns: 1fr .54fr 1fr .54fr 1fr; align-items: center;
+  padding: 30px clamp(20px,4vw,65px); border-block: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 27% 87% at 50% 40%, #ffb00010, transparent),
+    linear-gradient(#8cdcb809 1px, transparent 1px) center / 34px 34px,
+    linear-gradient(90deg,#8cdcb809 1px,transparent 1px) center / 34px 34px, #0a120f;
+}
+.client { --tone: #70cbff }
+.cowrie { --tone: var(--gold) }
+.logs { --tone: #68f8ac }
+.node { width: 100%; min-width: 0; position: relative; border-radius: 12px; padding-bottom: 8px }
+.node svg { display: block; width: 100%; max-width: 222px; height: auto; margin: 0 auto 7px; stroke: none; fill: none; transition: transform .22s }
+.node:hover svg { transform: translateY(-4px) }
+.node[aria-pressed=true] svg { filter: drop-shadow(0 0 17px color-mix(in srgb,var(--tone) 24%,transparent)) }
+.node strong { font-size: clamp(17px,1.8vw,23px); letter-spacing: -.02em }
+.node[aria-pressed=true] strong,.node:hover strong { color: var(--tone) }
+.node small { display: block; color: #b4c7bf; font-size: 12px; margin-top: 3px }
+.link { position: relative; color: var(--green); margin-bottom: 54px; height: 2px; background: #335844 }
+.link:first-of-type { color: #75ceff; background: #335363 }
+.link span { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; color: currentColor; white-space: nowrap; font-size: 12px }
+.link::after { content:''; position: absolute; width: 8px; height: 8px; top: -4px; right: 0; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg) }
+.link i { position: absolute; top: -2px; left: 50%; background: currentColor; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 12px 2px currentColor; animation: travel 2.4s linear infinite }
+.link:last-of-type i { animation-delay: -1.2s }
+@keyframes travel { from {left: 0} to {left: calc(100% - 5px)} }
+.trace { min-height: 122px }
+.trace h3 span:first-child { font-size: 12px; letter-spacing: .04em; color: var(--green); margin-right: 10px; white-space: nowrap }
+.trace p { max-width: 720px; margin-top: 7px; font-size: 14px }
+.controls { gap: 8px; flex: none }
+.controls button { font-size: 14px; font-weight: 600; height: 42px }
+.controls #prev { padding: 11px }
+#setup,#logs { padding-top: 64px; scroll-margin-top: -40px }
+.columns { margin-top: 24px; display: grid; grid-template-columns: minmax(0,1fr) minmax(290px,32%); gap: 24px; align-items: start }
+aside { grid-column: 2; grid-row: 1; padding: 24px; font-size: 14px }
+aside dl { margin: 18px 0; padding-bottom: 14px; border-bottom: 1px solid var(--line) }
+aside dl div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0 }
+aside dt { color: var(--muted) }
+aside dd { text-align: right; color: inherit; font-weight: 500 }
+.route { display: block; margin: 20px 0 12px; font-size: 13px }
+label { font-weight: 600 }
+input { display: block; width: 100%; margin: 8px 0; font: 14px var(--mono); border: 1px solid #445e51; color: white; background: #0a110f; border-radius: 7px; padding: 10px }
+#error { color: #ff9b89 }
+.steps { counter-reset: step; min-width: 0 }
+details { counter-increment: step; margin-bottom: 12px; overflow: hidden }
+summary { padding: 20px 24px; font: 600 18px/1.4 var(--display); list-style: none; gap: 16px }
+summary:focus-visible { outline-offset: -4px }
+summary::-webkit-details-marker { display: none }
+summary::before { content: counter(step,decimal-leading-zero); color: var(--green); font-size: 14px }
+summary::after { content: '+'; margin-left: auto; color: var(--green); font-size: 22px }
+details[open] summary::after { content: '−' }
+.body { padding: 0 24px 22px }
+.body > * + * { margin-top: 14px }
+code { color: #d6f2e0; font-size: .91em; overflow-wrap: anywhere }
+pre { background: #080e0c; border: 1px solid var(--line); border-radius: 10px; padding: 18px 88px 18px 16px; position: relative; white-space: pre-wrap; line-height: 1.7 }
+pre code { font-size: 13px; color: #b3f6cc; user-select: all }
+pre button { position: absolute; right: 9px; top: 10px; gap: 5px; font-size: 11px; border-radius: 6px; padding: 7px; background: #19231f }
+pre button svg { width: 14px; height: 14px }
+pre button:hover { color: var(--green) }
+.check { border-left: 2px solid var(--green); padding-left: 14px; color: #c1e5cd }
+.events { margin-top: 22px; overflow: hidden }
+.events div { display: grid; grid-template-columns: 34% 1fr; padding: 16px 22px; gap: 16px }
+.events div + div { border-top: 1px solid var(--line) }
+.events dt { color: var(--gold); font: 500 14px/1.65 var(--mono); overflow-wrap: anywhere }
+.note { margin-top: 18px }
+footer.wrap { margin-top: 60px; padding: 25px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); gap: 22px; flex-wrap: wrap }
+footer span { margin-right: auto }
+@media(max-width:940px) {
+  .columns { grid-template-columns: 1fr }
+  aside { grid-column: auto }
+  .map { padding-inline: 16px }
+  .node small { font-size: 11px }
+}
+@media(max-width:720px) {
+  .crumb { display: none }
+  nav { gap: 14px; font-size: 12px }
+  .back { font-size: 13px }
+  .back img { margin-right: 0; width: 28px; height: 28px }
+  .intro,.bar,.trace { flex-direction: column; align-items: flex-start; gap: 14px }
+  .primary { padding: 8px 14px; font-size: 14px }
+  .lead { font-size: 15px }
+  .switch { font-size: 11px }
+  .switch button { padding: 9px 10px }
+  .map { grid-template-columns: 1fr; padding-block: 12px }
+  .node { display: flex; align-items: center; gap: 5%; text-align: left; padding: 0 }
+  .node svg { width: 37%; max-width: 152px; margin: 0 }
+  .link { width: 2px; margin: 0 0 0 min(18.5%,76px); height: 32px }
+  .link span { left: 19px; transform: none; bottom: 7px }
+  .link::after { right: -4px; top: auto; bottom: 0; transform: rotate(135deg) }
+  .link i { top: 40%; left: -2px; animation-name: descend }
+  @keyframes descend { from { top: 0 } to { top: 80% } }
+  .trace h3 { font-size: 16px }
+  .controls { align-self: flex-end }
+  .events div { grid-template-columns: 1fr; gap: 4px }
+  .events div,summary,aside { padding: 16px }
+  .body { padding: 0 16px 18px }
+  pre { padding: 49px 12px 12px }
+  pre button { top: 7px }
+  .steps, .columns { min-width: 0; grid-template-columns: minmax(0,1fr) }
+  footer span { width: 100% }
+}
+@media(max-width:380px) {
+  nav { gap: 10px }
+  .back img,.switch span { display: none }
+  h1 { font-size: 36px }
+  .node small { font-size: 10px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .link i { animation: none }
+  .node svg { transition: none }
+}

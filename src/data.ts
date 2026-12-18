@@ -228,9 +228,11 @@ export const experiences = [
   },
 ];
 
+export const honeypotGuide = '/honeypot/index.html';
+
 export type Project = {
   title: string; full: string; badge: string; categories: string[]; image: string;
-  summary: string; capabilities: string[]; tools: string[]; tour?: string;
+  summary: string; capabilities: string[]; tools: string[]; tour?: string; guide?: string;
 };
 
 export const projects: Project[] = [
@@ -268,6 +270,7 @@ export const projects: Project[] = [
   },
   {
     title: 'Honeypot Lab',
+    guide: honeypotGuide,
     full: 'CYBERSECURITY HONEYPOT LAB · SECURITY MONITORING',
     badge: 'CONTROLLED LAB',
     categories: ['defense'],

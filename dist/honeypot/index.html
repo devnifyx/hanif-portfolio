@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c100f">
+  <title>Honeypot Setup · Cowrie SSH Lab · Muhammad Hanif</title>
+  <meta name="description" content="Build a Cowrie SSH honeypot on Ubuntu 24.04 with Docker. Trace a test session from a Windows PC or the VM to the commands and session logs Cowrie records.">
+  <link rel="icon" href="/assets/kubus-zamrud.svg">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="guide.css">
+  <script src="guide.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Lab navigation">
+      <a class="back" href="/?project=Honeypot%20Lab#work">
+        <img src="/assets/kubus-zamrud.svg" width="34" height="34" alt="">
+        <svg aria-hidden="true"><use href="/icons.svg#arrow-left"/></svg> Projects
+      </a>
+      <span class="crumb">Honeypot Lab</span>
+      <a href="#setup">Setup guide</a>
+      <a href="#logs">Session logs</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <p class="eyebrow">Defensive security lab</p>
+        <h1>Honeypot <em>Setup</em></h1>
+        <p class="lead">Run a decoy SSH server with Cowrie. Follow a test login into a simulated Linux shell and see what the honeypot records.</p>
+      </div>
+      <a class="primary" href="#setup"><svg aria-hidden="true"><use href="/icons.svg#book-open"/></svg> Start setup <span aria-hidden="true">↓</span></a>
+    </div>
+
+    <section class="panel" aria-labelledby="flow-title">
+      <div class="bar">
+        <h2 id="flow-title"><svg aria-hidden="true"><use href="/icons.svg#network"/></svg>Lab topology</h2>
+        <div class="switch" role="group" aria-label="Select the SSH client">
+          <span>Test from</span>
+          <button type="button" data-mode="windows" aria-pressed="true">Windows PC</button>
+          <button type="button" data-mode="local" aria-pressed="false">Ubuntu VM</button>
+        </div>
+      </div>
+      <div class="map" role="group" aria-label="Select a component to see how it works">
+        <button class="node client" aria-pressed="true" data-stage="0">
+          <svg viewBox="0 0 240 178" aria-hidden="true"><use href="devices.svg#client"/></svg>
+          <span><strong id="client">Windows PC</strong><small id="terminal">PowerShell</small></span>
+        </button>
+        <div class="link"><span>SSH · 2222</span><i></i></div>
+        <button class="node cowrie" aria-pressed="false" data-stage="1">
+          <svg viewBox="0 0 240 178" aria-hidden="true"><use href="devices.svg#cowrie"/></svg>
+          <span><strong>Cowrie</strong><small>Docker on Ubuntu 24.04</small></span>
+        </button>
+        <div class="link"><span>Events</span><i></i></div>
+        <button class="node logs" aria-pressed="false" data-stage="2">
+          <svg viewBox="0 0 240 178" aria-hidden="true"><use href="devices.svg#logs"/></svg>
+          <span><strong>Session logs</strong><small>JSON + TTY</small></span>
+        </button>
+      </div>
+      <div class="trace">
+        <div aria-live="polite" aria-atomic="true">
+          <h3><span id="count">01 / 03</span> <span id="stage">Connect from Windows</span></h3>
+          <p id="explain">PowerShell sends an SSH request to the Ubuntu VM’s host-only address on port 2222.</p>
+        </div>
+        <div class="controls">
+          <button id="prev" aria-label="Previous stage" disabled><svg aria-hidden="true"><use href="/icons.svg#chevron-left"/></svg></button>
+          <button id="next"><span>Next stage</span><svg aria-hidden="true"><use href="/icons.svg#chevron-right"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup" aria-labelledby="guide-title">
+      <p class="eyebrow">Build it yourself</p>
+      <h2 id="guide-title">Setup guide</h2>
+      <div class="columns">
+        <aside>
+          <h3><svg aria-hidden="true"><use href="/icons.svg#server"/></svg> Lab requirements</h3>
+          <dl>
+            <div><dt>Host</dt><dd>Windows + VMware</dd></div>
+            <div><dt>Guest</dt><dd>Ubuntu 24.04</dd></div>
+            <div><dt>CPU</dt><dd>2 cores</dd></div>
+            <div><dt>Memory</dt><dd>4 GB RAM</dd></div>
+            <div><dt>Free disk</dt><dd>20 GB</dd></div>
+          </dl>
+          <p>Run the commands in Ubuntu unless a block says Windows PowerShell.</p>
+          <a href="#flow-title" class="route">Test from <span id="mode-name">Windows PC</span> ↑</a>
+          <div id="vm-config">
+            <label for="address">VM host-only IPv4 address</label>
+            <input id="address" type="text" value="192.168.196.138" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="address-note">
+            <p id="address-note">Example from the guide. Replace it with the private address shown by <code>ip -4 addr</code> on the VM’s host-only adapter.</p>
+            <p id="error" role="alert" hidden>Enter a private IPv4 address from your lab.</p>
+          </div>
+          <p id="local-note" hidden>Run both terminals inside the same Ubuntu VM. The test uses its loopback address, 127.0.0.1.</p>
+        </aside>
+        <div class="steps">
+          <details open>
+            <summary>Prepare Ubuntu and Docker</summary>
+            <div class="body">
+              <p>Start an isolated Ubuntu VM. Use NAT to download packages and images. Keep the lab off the public internet and leave port 22 alone.</p>
+              <pre><code>sudo apt update
+sudo apt upgrade -y
+sudo apt install -y docker.io docker-compose-v2 openssh-client
+sudo systemctl enable --now docker</code></pre>
+              <p>If Docker is already installed, start with these checks.</p>
+              <pre><code>docker --version
+docker compose version
+sudo systemctl is-active docker
+sudo docker run --rm hello-world</code></pre>
+              <p class="check">Look for both version numbers, <code>active</code> and <code>Hello from Docker!</code></p>
+              <p>If APT returns 403, check your Ubuntu mirror in <code>/etc/apt/sources.list.d/ubuntu.sources</code>. Fix the repository and rerun the update before continuing.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Start the Cowrie container</summary>
+            <div class="body">
+              <p>Create a working folder and pull the Cowrie image. The Docker quick test runs directly from this image.</p>
+              <pre><code>mkdir -p ~/cowrie-lab
+cd ~/cowrie-lab
+sudo docker pull cowrie/cowrie:latest</code></pre>
+              <p id="bind-note">Use a VMware host-only adapter shared with Windows. After the download, disconnect the NAT adapter and confirm the VM address in Lab requirements before running this block.</p>
+              <pre><code id="run">sudo docker run -d --name cowrie -p 192.168.196.138:2222:2222 cowrie/cowrie:latest</code></pre>
+              <p>The first 2222 is the VM port. Docker forwards it to the second 2222 inside Cowrie. Choose the test client before starting the container. Changing the diagram does not change a running container.</p>
+              <pre><code>sudo docker ps
+sudo docker logs cowrie --tail 20</code></pre>
+              <p class="check">Find <code>cowrie</code> with status <code>Up</code> and a log message saying <code>Ready to accept SSH connections</code>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Open a test SSH session</summary>
+            <div class="body">
+              <p id="test-note">On your Windows PC, open PowerShell. Confirm that the destination is your own lab VM.</p>
+              <pre><code id="ssh">ssh -p 2222 root@192.168.196.138</code></pre>
+              <p>Check the host key on the first connection. Use a disposable test password because Cowrie logs what you enter. A rejected login is also an event.</p>
+              <p>If Cowrie accepts the login, try these commands inside its emulated shell and then end the session.</p>
+              <pre><code>whoami
+ls -la
+exit</code></pre>
+              <p class="check">A prompt such as <code>root@svr04:~#</code> belongs to the decoy. The files you see are part of the simulation.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Review and save the logs</summary>
+            <div class="body">
+              <p>Back on Ubuntu, follow the same session ID from the connection to the final disconnect. Keep captures private. They can include passwords and client addresses.</p>
+              <pre><code>sudo docker logs cowrie --tail 50
+cd ~/cowrie-lab
+sudo docker logs cowrie &gt; session.log 2&gt;&amp;1</code></pre>
+              <p class="check">Match the login and any <code>CMD:</code> entries to your <a href="#logs">test session</a>. The text export is separate from the JSON events and TTY files inside Cowrie.</p>
+              <p>Stop the container when finished. Keep it until you have saved any records you need. Use <code>sudo docker start cowrie</code> to resume with the same port binding.</p>
+              <pre><code>sudo docker stop cowrie</code></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="logs" aria-labelledby="log-title">
+      <p class="eyebrow">Sample session</p>
+      <h2 id="log-title">What Cowrie records</h2>
+      <p class="lead">The terminal shows the visitor’s view. Cowrie also writes structured events to <code>cowrie.json</code> and saves terminal recordings for replay.</p>
+      <dl class="events">
+        <div><dt>New connection</dt><dd>The client address, source port and session ID tie the visit together.</dd></div>
+        <div><dt>Remote SSH version · HASSH</dt><dd>The banner and settings fingerprint describe the SSH client. Several visitors can use the same software.</dd></div>
+        <div><dt>login attempt [root/••••]</dt><dd>Cowrie records the attempted credentials and whether it accepted them. The password is hidden in this example.</dd></div>
+        <div><dt>Initialized emulated server</dt><dd>Cowrie has prepared the simulated Linux environment for this session.</dd></div>
+        <div><dt>CMD: whoami</dt><dd>The visitor typed <code>whoami</code>. A following <code>Command found</code> entry means Cowrie recognised the command.</dd></div>
+        <div><dt>Closing TTY Log</dt><dd>The terminal recording is saved under <code>var/lib/cowrie/tty</code> in Cowrie’s state directory.</dd></div>
+        <div><dt>Connection lost</dt><dd>The session ended. Compare its duration with the commands recorded under the same ID.</dd></div>
+      </dl>
+      <p class="note">A local test may show a Docker bridge address such as <code>172.17.0.1</code>. Use the session ID to match related events even when the source address differs from what you expected.</p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Lab guide by devnifyx</span>
+    <a href="https://docs.cowrie.org/en/latest/README.html">Cowrie docs ↗</a>
+    <a href="https://docs.docker.com/engine/network/port-publishing/">Docker port publishing ↗</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>

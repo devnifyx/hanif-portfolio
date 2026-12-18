@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, CircleCheck, FolderGit2, Layers, Play, Tag, Trophy, Wrench } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, CircleCheck, FolderGit2, Layers, Play, Tag, Trophy, Wrench } from 'lucide-react';
 import { profile, projectFilters, projects } from './data';
 import { GithubIcon, SectionHead, useReveal } from './ui';
 import { openTour } from './TourDialog';
@@ -107,7 +107,8 @@ export function Projects() {
             </ul>
             <div className="proj-actions">
               {project.tour && <a className="btn-solid" href={project.tour} onClick={e => openTour(e, project.title, project.tour!)}><Play size={14} /> WATCH PROJECT TOUR</a>}
-              <a className={project.tour ? 'btn-outline' : 'btn-solid'} href={profile.github} target="_blank" rel="noreferrer"><GithubIcon size={15} /> VIEW ON GITHUB</a>
+              {project.guide && <a className="btn-solid" href={project.guide}><BookOpen size={14} /> HONEYPOT SETUP</a>}
+              <a className={project.tour || project.guide ? 'btn-outline' : 'btn-solid'} href={profile.github} target="_blank" rel="noreferrer"><GithubIcon size={15} /> VIEW ON GITHUB</a>
             </div>
           </div>
         </div>
